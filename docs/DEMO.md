@@ -49,6 +49,6 @@ For the actual schema, see [CycloneDX 1.6.2](https://github.com/CycloneDX/specif
 
 ## 5. Try it in your own repository
 
-Copy [`examples/pqc-scan.yml`](../examples/pqc-scan.yml) into `.github/workflows/pqc-scan.yml` on your own repository. On its next push or PR, you will get an inventory artifact. Keep `fail-on-vulnerable: "false"` until you've reviewed the findings.
+Copy [`examples/pqc-scan.yml`](../examples/pqc-scan.yml) into `.github/workflows/pqc-scan.yml` on your own repository. On its next push or PR, you will get a CycloneDX JSON artifact and an interactive HTML dashboard artifact. Keep `fail-on-vulnerable: "false"` until you've reviewed the findings.
 
 If the scanner misses an algorithm or flags a false positive, please [open an issue](https://github.com/munnamihir/cryptoscan-pqc/issues) with a small non-sensitive example and the expected result.

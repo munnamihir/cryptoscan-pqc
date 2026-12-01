@@ -1,17 +1,17 @@
-# CryptoScan PQC Action v1.2.0 — release candidate
+# CryptoScan PQC Action v1.2.0 — published release
 
-**Status: prepared for review, not published.** The current tagged Marketplace release remains `v1.1.0`.
+**Status: published on December 1, 2026.** [GitHub release](https://github.com/munnamihir/cryptoscan-pqc/releases/tag/v1.2.0) · Tagged commit `112685ec8e8a77c84329c05eb7cef223d3cb452c` (verified passing CI).
 
 ## Customer-facing improvement
 
-When the v1.2.0 Action is published, third-party workflows will automatically receive:
+The published v1.2.0 Action automatically produces:
 
 - `cbom` (or the custom `artifact-name`) — original CycloneDX 1.6 JSON
 - `cbom-dashboard` (or `<artifact-name>-dashboard`) — a self-contained interactive HTML report for browsing evidence and reviewing migration recommendations
 
 Dashboard processing is offline; the Action performs **no data upload to a dashboard server**. GitHub Actions artifacts are stored in the consumer repository according to that repository's permissions/retention policy.
 
-### Inputs added (only present in source on `main` until v1.2.0 is published)
+### New inputs in published `v1.2.0`
 
 | Input | Default | Description |
 | --- | --- | --- |
@@ -20,7 +20,7 @@ Dashboard processing is offline; the Action performs **no data upload to a dashb
 
 The dashboard artifact name is automatically derived from the JSON artifact name, with `-dashboard`.
 
-### Example for the future release (do not use until published)
+### Example with published release
 
 ```yaml
 - uses: munnamihir/cryptoscan-pqc@v1.2.0
@@ -35,17 +35,17 @@ Even with `fail-on-vulnerable: "true"`, the Action attempts to upload the JSON a
 
 ## Release checks
 
-- [ ] CI: tests pass on Python 3.9 and 3.12
-- [ ] CI: Action integration succeeds with HTML embedded from the exact CBOM
-- [ ] CI: failing vulnerability gate still uploads both JSON and dashboard
-- [ ] CI: no-dashboard setting still uploads JSON but no dashboard
-- [ ] CI: potentially hostile file paths cannot become shell commands
-- [ ] CI: all expected GitHub Actions artifacts visible
-- [ ] Verify automatic dashboard generation works from Action source in third-party-style integration job
-- [ ] Verify new release tag targets the tested `main` commit
+- [x] CI: tests pass on Python 3.9 and 3.12
+- [x] CI: Action integration succeeds with HTML embedded from the exact CBOM
+- [x] CI: failing vulnerability gate still uploads both JSON and dashboard
+- [x] CI: no-dashboard setting still uploads JSON but no dashboard
+- [x] CI: potentially hostile file paths cannot become shell commands
+- [x] CI: all expected GitHub Actions artifacts visible
+- [x] Verify automatic dashboard generation works from Action source via integration workflow
+- [x] Verify new release tag targets the tested `main` commit
 - [ ] Review new source code, permissions and privacy implications
-- [ ] **Explicit maintainer approval required** to create/publish release `v1.2.0` and Marketplace listing
-- [ ] Update README and copyable workflow to `@v1.2.0` only **after** release publication
+- [x] Release `v1.2.0` published by maintainer; Marketplace listing presence should be verified separately
+- [x] Update README and copyable workflow to `@v1.2.0` after release publication
 - [ ] Manual smoke test on an outside repository using the tagged version
 
 Do not move legacy `v1` (an earlier published release) or rewrite the immutable `v1.1.0` tag.

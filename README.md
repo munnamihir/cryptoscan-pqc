@@ -1,6 +1,6 @@
 # CryptoScan PQC
 
-[![Release](https://img.shields.io/github/v/release/munnamihir/cryptoscan-pqc)](https://github.com/munnamihir/cryptoscan-pqc/releases/tag/v1.1.0)
+[![Release](https://img.shields.io/github/v/release/munnamihir/cryptoscan-pqc)](https://github.com/munnamihir/cryptoscan-pqc/releases/tag/v1.2.0)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 ![ci](https://github.com/munnamihir/cryptoscan-pqc/actions/workflows/ci.yml/badge.svg)
@@ -22,14 +22,14 @@ You cannot migrate cryptography you cannot see. The [June 22, 2026 U.S. Executiv
 python3 dashboard/build_dashboard.py cbom.json -o cryptoscan-dashboard.html
 ```
 
-Open the resulting HTML in a browser: it contains the selected CBOM and needs **no server**. The **Scan public GitHub repository** and **PQC demo** workflows in this repository generate an additional downloadable dashboard HTML artifact. The published Marketplace Action `@v1.1.0` still generates CBOM JSON only. **Automatic dashboard uploads for consumers are being prepared for Action `v1.2.0`**; do not use that tag until the release is published. The new Action code on `main` supports `dashboard: "true"` (default), `dashboard: "false"` to opt out, and `dashboard-output` to customize the HTML path. The report artifact name is derived from the CBOM artifact name with a `-dashboard` suffix. See the [v1.2.0 release checklist](docs/RELEASE_v1.2.0.md).
+Open the resulting HTML in a browser: it contains the selected CBOM and needs **no server**. The **Scan public GitHub repository** and **PQC demo** workflows in this repository generate an additional downloadable dashboard HTML artifact. The **published `@v1.2.0` GitHub Action** now uploads two artifacts automatically: your original CycloneDX JSON (`cbom`) and a ready-to-open HTML report (`cbom-dashboard`), named from your `artifact-name` input. Dashboard generation is enabled by default; set `dashboard: "false"` to opt out or `dashboard-output` to choose the HTML output path. Reports remain within your repository's GitHub Actions artifacts—no dashboard server is involved. See the [v1.2.0 release notes](https://github.com/munnamihir/cryptoscan-pqc/releases/tag/v1.2.0).
 
 ## Scan your GitHub repository — no local installation
 
-**What cryptography is referenced in your code?** Add [this ready-made workflow](examples/pqc-scan.yml) to your own repository at `.github/workflows/pqc-scan.yml`. On the next push, GitHub Actions will generate a **CycloneDX 1.6 cryptographic bill of materials (CBOM)** as a downloadable artifact.
+**What cryptography is referenced in your code?** Add [this ready-made workflow](examples/pqc-scan.yml) to your own repository at `.github/workflows/pqc-scan.yml`. On the next push, GitHub Actions will generate a **CycloneDX 1.6 cryptographic bill of materials (CBOM)** **and an interactive HTML dashboard** as downloadable artifacts.
 
 - **Input:** your repository's source files
-- **Output:** recognized cryptographic algorithms, locations, and potential post-quantum migration signals
+- **Output:** CBOM JSON plus an HTML dashboard with algorithm findings, file/line evidence and potential migration recommendations
 - **Setup:** one workflow file; Python runs in GitHub Actions, not on your laptop
 
 The first scan is inventory-only and **does not block CI**. Detected algorithm names are not confirmed vulnerabilities. Review the findings before enabling enforcement.
@@ -42,7 +42,7 @@ The first scan is inventory-only and **does not block CI**. Detected algorithm n
 python -m pip install cryptoscan-pqc
 ```
 
-The CLI is released to PyPI separately. The GitHub Action uses the scanner bundled with the selected Action tag by default, so `@v1.1.0` contains its tested scanner code.
+The CLI is released to PyPI separately. The GitHub Action uses the scanner bundled with the selected Action tag by default; `@v1.2.0` contains the tested scanner and offline dashboard builder. The separate PyPI package version remains `0.1.2`.
 
 ## Quick start
 
@@ -95,17 +95,18 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
-      - uses: munnamihir/cryptoscan-pqc@v1.1.0
+      - uses: munnamihir/cryptoscan-pqc@v1.2.0
         with:
           path: .
           output: cbom.json
           artifact-name: cbom
+          dashboard: "true"
           fail-on-vulnerable: "true"
 ```
 
-**Note:** `fail-on-vulnerable: "true"` deliberately fails the job on detected risks; the CBOM is still uploaded under **Actions → run → Artifacts**. Start with `"false"` to inventory without gating. Prefer `@v1.1.0` over the older `@v1` tag until its compatibility review and tag update are complete.
+**Note:** `fail-on-vulnerable: "true"` deliberately fails the job on detected risks; both JSON and HTML reports are still uploaded under **Actions → run → Artifacts** when a valid CBOM was produced. Start with `"false"` to inventory without gating. Use published `@v1.2.0` rather than the older `@v1` compatibility tag.
 
-The Action installs the **scanner bundled with the referenced Action commit/tag** by default, scans the target, and uploads the generated CycloneDX CBOM. With `fail-on-vulnerable: "true"`, the job fails on quantum-vulnerable or classically broken cryptography **while still uploading the CBOM**.
+The Action installs the **scanner bundled with the referenced Action commit/tag** by default, scans the target, and uploads the CycloneDX CBOM plus a standalone, interactive HTML dashboard. With `fail-on-vulnerable: "true"`, the job fails on quantum-vulnerable or classically broken cryptography **while still attempting both report uploads**.
 
 | Action input | Default | Meaning |
 |---|---|---|
@@ -114,6 +115,8 @@ The Action installs the **scanner bundled with the referenced Action commit/tag*
 | `artifact-name` | `cbom` | Unique artifact name within a workflow run |
 | `fail-on-vulnerable` | `false` | Return a nonzero exit code for vulnerable/broken cryptography |
 | `version` | *(empty)* | Optional exact PyPI version instead of bundled source |
+| `dashboard` | `true` | Generate and upload offline HTML dashboard as `<artifact-name>-dashboard` |
+| `dashboard-output` | `cryptoscan-dashboard.html` | HTML report output path |
 
 **Scope:** Cryptography discovery is heuristic. Findings require human review; matches in comments, configuration or dependencies do not prove exploitability. The CBOM artifact includes detected algorithm names and source file/line locations. See the [Marketplace release checklist](docs/MARKETPLACE_RELEASE.md).
 
@@ -153,7 +156,7 @@ This is rule-based static discovery, not a substitute for a validated commercial
 - Dependency-aware detection (parse lockfiles; flag crypto libraries by version)
 - Key/parameter extraction from PEM and X.509 (sizes, signature algorithms)
 - SARIF output for code-scanning UIs
-- A web dashboard over the CBOM (trend the inventory over time — the "continuous" gap)
+- Optional hosted dashboard for tracking CBOM changes over time (beyond the existing offline HTML viewer)
 
 ## Get involved
 

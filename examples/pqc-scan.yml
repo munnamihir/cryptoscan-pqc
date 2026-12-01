@@ -17,9 +17,15 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Discover crypto assets
-        uses: munnamihir/cryptoscan-pqc@v1.1.0
+        uses: munnamihir/cryptoscan-pqc@v1.2.0
         with:
           path: .
           output: cbom.json
           artifact-name: cryptoscan-cbom
+          dashboard: "true"
           fail-on-vulnerable: "false"
+
+# This workflow uploads two artifacts:
+# - cryptoscan-cbom (CycloneDX 1.6 JSON)
+# - cryptoscan-cbom-dashboard (open-in-browser HTML)
+# Both remain in the GitHub Actions run's Artifacts section.

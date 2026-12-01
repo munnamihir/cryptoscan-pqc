@@ -11,7 +11,7 @@ Repository maintainers can use [Scan public GitHub repository](../.github/workfl
 3. Click **Run workflow** and paste a public repository, e.g. `octocat/Hello-World` or `https://github.com/munnamihir/cryptoscan-pqc`.
 4. Run the workflow, then open the completed run.
 5. Read the **Summary** for a human-readable cryptographic inventory.
-6. Download the **github-repository-cbom** artifact for the CycloneDX 1.6 JSON output.
+6. Download the **github-repository-cbom** artifact for the CycloneDX 1.6 JSON output, or **github-repository-dashboard** for an interactive HTML report.
 
 No local Python installation is needed. The workflow uses CryptoScan PQC `v1.1.0` and never executes code from the selected repository.
 
@@ -21,7 +21,7 @@ No local Python installation is needed. The workflow uses CryptoScan PQC `v1.1.0
 - Verifies that GitHub reports the repository as public
 - Checks out its **default branch only** with no persisted credentials, without submodules or LFS
 - Scans repository text using heuristic rules (it does **not** execute checked-out source)
-- Uploads a CBOM and adds a Markdown inventory to the GitHub Actions Summary
+- Uploads a CBOM plus interactive HTML dashboard artifact and adds a Markdown inventory to the GitHub Actions Summary
 - Runs in **inventory mode**: cryptographic findings do not fail the workflow
 
 ## Constraints and security

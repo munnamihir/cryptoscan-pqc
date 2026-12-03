@@ -19,6 +19,58 @@ class InvestigationWorkspaceTests(unittest.TestCase):
         self.assertLess(len(baseline["components"]), len(sample["components"]))
         self.assertEqual(sample["specVersion"], "1.6")
 
+    def test_extended_investigation_tools(self):
+        node = shutil.which("node")
+        if not node:
+            self.skipTest("Node is not available")
+        html = (ROOT / "dashboard" / "index.html").read_text(encoding="utf-8")
+
+        # Evaluate the pure functions outside the browser DOM.
+        begin = html.index("function kind(path){")
+        end = html.index("function stats(){", begin)
+        base = html[begin:end]
+        a = html.index("function orderedFindings(")
+        b = html.index("function renderFindings(){", a)
+        ordering = html[a:b]
+        c = html.index("function filteredFiles(")
+        d = html.index("function renderFiles(){", c)
+        filefilter = html[c:d]
+        e = html.index("function markdownCell(")
+        f = html.index("function exportCsv(){", e)
+        memo = html[e:f]
+        js = """
+const statuses={vulnerable:{label:'Quantum-vulnerable'},broken_classical:{label:'Classically broken'},review:{label:'Review'},safe:{label:'Quantum-safe'},informational:{label:'Informational'},unknown:{label:'Unclassified'}};
+""" + base + "\n" + ordering + "\n" + filefilter + "\n" + memo + r"""
+const assert=require('node:assert/strict');
+const record=(name,status,path,line=3)=>({id:'crypto/algorithm/'+name.toLowerCase(),name,status,primitive:'signature',occurrences:[{path,line,kind:kind(path)}],recommendation:'Review usage',replacement:''});
+const old=[record('RSA','vulnerable','src/auth.py',5),record('Ed25519','vulnerable','docs/architecture.md',3)];
+const now=[record('RSA','vulnerable','src/auth.py',6),record('AES-256','safe','src/crypto.py',2),record('Ed25519','vulnerable','docs/architecture.md',3)];
+const changes=evidenceDeltas(old,now);
+assert.equal(changes.filter(x=>x.change==='added').length,2);
+assert.equal(changes.filter(x=>x.change==='missing').length,1);
+const diff=compareReports(old,now);
+assert.equal(diff.evidenceChanges.length,3);
+const rank=orderedFindings([now[1],now[2],now[0]],'priority',()=> 'unreviewed');
+assert.equal(rank[0].name,'RSA');
+assert.equal(orderedFindings(now,'name',()=> 'unreviewed')[0].name,'AES-256');
+const f=(path,count,vulnerable=0)=>({path,kind:kind(path),occurrences:count,vulnerable,algorithms:new Set(['RSA'])});
+const ff=[f('docs/test.md',10),f('src/security.py',3,1),f('src/api.py',2,1)];
+assert.equal(filteredFiles(ff,'src/','source','priority').length,2);
+assert.equal(filteredFiles(ff,'','all','references')[0].path,'docs/test.md');
+const notes=new Map([['crypto/algorithm/rsa',{decision:'confirmed',note:'Reviewed\nNeeds migration'}]]);
+const memoContent=buildMemo({specVersion:'1.7',metadata:{component:{name:'Test'}}},now,{},diff,notes);
+assert.ok(memoContent.includes('Investigation Summary'));
+assert.ok(memoContent.includes('Confirmed')===false);
+assert.ok(memoContent.includes('confirmed'));
+assert.ok(!memoContent.includes('Reviewed\nNeeds migration'));
+console.log('Extended investigation tools passed');
+"""
+        with tempfile.TemporaryDirectory() as folder:
+            f = Path(folder) / "extended-workspace.js"
+            f.write_text(js, encoding="utf-8")
+            result = subprocess.run([node, str(f)], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_js_normalizer_and_compare_semantics(self):
         node = shutil.which("node")
         if not node:

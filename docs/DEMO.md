@@ -10,7 +10,11 @@ Use the checked-in deliberately vulnerable code, not a real production secret, t
 
 GitHub requires write access to manually trigger a workflow in a repository. The demo runs with the pinned `@v1.1.0` Action and uploads a CBOM artifact. The scanner reports references, not confirmed vulnerabilities.
 
-## 2. Run it locally
+## 2. Try the public interactive example
+
+The [static demo viewer](../site/index.html) contains only synthetic example findings from intentionally vulnerable fixture code. It is not a live scan and should not be interpreted as measured project security. Import your own CycloneDX report locally in the browser or download the [example CBOM](../site/sample-cbom.json). A hosted URL will be added once deployment is verified.
+
+## 3. Run it locally
 
 ```bash
 git clone https://github.com/munnamihir/cryptoscan-pqc.git
@@ -29,7 +33,7 @@ pqscan scan sample_vulnerable_app --fail-on-vulnerable -o cbom.json
 # The CBOM is written before the nonzero exit.
 ```
 
-## 3. Example findings from `sample_vulnerable_app`
+## 4. Example findings from `sample_vulnerable_app`
 
 | Sample | Detected algorithm | Classification | Why review it |
 | --- | --- | --- | --- |
@@ -41,13 +45,13 @@ pqscan scan sample_vulnerable_app --fail-on-vulnerable -o cbom.json
 
 The scanner reports algorithm occurrences, **not a confirmed exploitable vulnerability**. A rule may match a string, comment, or unused code. Results are a triage aid and require human confirmation.
 
-## 4. What is in a CBOM?
+## 5. What is in a CBOM?
 
 The emitted CycloneDX 1.6 JSON includes a BOM identifier, tool information, cryptographic-asset components, normalized algorithm names, the algorithm primitive, a quantum-status property and occurrence locations.
 
 For the actual schema, see [CycloneDX 1.6.2](https://github.com/CycloneDX/specification/blob/1.6.2/schema/bom-1.6.schema.json). CI validates the package output against this schema.
 
-## 5. Try it in your own repository
+## 6. Try it in your own repository
 
 Copy [`examples/pqc-scan.yml`](../examples/pqc-scan.yml) into `.github/workflows/pqc-scan.yml` on your own repository. On its next push or PR, you will get a CycloneDX JSON artifact and an interactive HTML dashboard artifact. Keep `fail-on-vulnerable: "false"` until you've reviewed the findings.
 

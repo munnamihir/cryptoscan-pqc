@@ -1,0 +1,45 @@
+name: "Dashboard experience / CBOM interoperability"
+description: "Suggest a dashboard usability fix, parsing improvement or CBOM interoperability change"
+title: "[Dashboard / CBOM] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The public demo uses illustrative sample data. For issues involving your own CBOM, please provide a minimized/redacted sample only.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Uploading / parsing CBOM JSON
+        - Algorithm findings and risk summary
+        - File-level evidence and filtering
+        - Migration guidance
+        - CSV export
+        - Accessibility / mobile UX
+        - CycloneDX interoperability
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: feedback
+    attributes:
+      label: Problem and desired behavior
+      placeholder: |
+        What did you try?
+        What happened?
+        What would improve the workflow?
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Browser / version (if relevant)
+      placeholder: "Chrome 131, Firefox, Safari..."
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: I checked that attachments and CBOM excerpts contain no confidential source paths or secrets.
+          required: true

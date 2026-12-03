@@ -8,6 +8,16 @@
 
 **Discover the cryptography in a codebase and emit a CycloneDX CBOM with post-quantum risk classification.**
 
+### Try CryptoScan before installing it
+
+**[Explore the interactive sample dashboard](site/index.html)** · **[Download example CBOM](site/sample-cbom.json)** · **[Give structured feedback](https://github.com/munnamihir/cryptoscan-pqc/issues/new/choose)**
+
+The interactive preview opens with **illustrative data from the intentionally vulnerable sample app**, not a live scan or real user's repository. You can import your own CycloneDX 1.6 CBOM locally in the browser; no application backend receives the uploaded file. A hosted demo link will appear here once deployed and verified.
+
+**60-second GitHub Actions setup:** Copy [`examples/pqc-scan.yml`](examples/pqc-scan.yml) to `.github/workflows/pqc-scan.yml` in a repository you control, commit, then download `cryptoscan-cbom` and `cryptoscan-cbom-dashboard` from the Actions run. The first scan is inventory-only and doesn't fail your CI.
+
+**[See a verified consumer repository run](https://github.com/munnamihir/QuantumMail-v2/actions/runs/46708744699)** · **[Report a false positive](https://github.com/munnamihir/cryptoscan-pqc/issues/new/choose)** · **[Contributor guide](CONTRIBUTING.md)**
+
 You cannot migrate cryptography you cannot see. The [June 22, 2026 U.S. Executive Order](https://www.whitehouse.gov/presidential-actions/2026/06/securing-the-nation-against-advanced-cryptographic-attacks/) directs a post-quantum migration strategy for federal systems, targets high-value and high-impact federal assets for 2030/2031 transitions, calls for proposed contractor rules, and directs CISA and NIST to develop minimum CBOM guidance. A source-code inventory is a practical **first step** toward understanding migration work; it is not a compliance assessment.
 
 `cryptoscan-pqc` is a small, fast first step: point it at a repository and it produces (1) a prioritized, human-readable inventory and (2) a machine-readable CycloneDX 1.6 CBOM, with every asset classified by its resistance to a cryptographically relevant quantum computer and mapped to its NIST PQC replacement.
@@ -159,6 +169,8 @@ This is rule-based static discovery, not a substitute for a validated commercial
 - Optional hosted dashboard for tracking CBOM changes over time (beyond the existing offline HTML viewer)
 
 ## Get involved
+
+Start with our [structured feedback forms](https://github.com/munnamihir/cryptoscan-pqc/issues/new/choose) for incorrect matches, missing algorithms and dashboard/CBOM interoperability, or read [CONTRIBUTING.md](CONTRIBUTING.md). Security issues should be reported privately as described in [SECURITY.md](SECURITY.md).
 
 Try the [live demo workflow](.github/workflows/demo.yml), check the [sample report](docs/DEMO.md), and [open an issue](https://github.com/munnamihir/cryptoscan-pqc/issues) with false positives, missing algorithms or integration questions. Feedback and reproductions are more useful than unverified security claims.
 

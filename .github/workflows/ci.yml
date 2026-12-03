@@ -26,6 +26,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Self-scan (smoke test)
         run: python -m cryptoscan scan sample_vulnerable_app --no-color
+      - name: Check public demo snapshot is current
+        run: python scripts/build_public_demo.py --check
 
   remote-repository-integration:
     runs-on: ubuntu-24.04

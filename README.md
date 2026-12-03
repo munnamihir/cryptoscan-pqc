@@ -22,6 +22,12 @@ You cannot migrate cryptography you cannot see. The [June 22, 2026 U.S. Executiv
 
 `cryptoscan-pqc` is a small, fast first step: point it at a repository and it produces (1) a prioritized, human-readable inventory and (2) a machine-readable CycloneDX 1.6 CBOM, with every asset classified by its resistance to a cryptographically relevant quantum computer and mapped to its NIST PQC replacement.
 
+## New: Investigation workspace (v1.3 development)
+
+The [interactive demo](https://cryptoscan-pqc-demo.vercel.app/) now supports **CycloneDX 1.6 and 1.7 viewing**, **earlier-versus-current CBOM comparison**, and **local review decisions** with export/import. Review statuses include needs review, confirmed use, false positive, accepted risk and resolved.
+
+**Important:** GitHub Action release `@v1.2.0` and the PyPI CLI still emit **CycloneDX 1.6**. The newer workspace is on the repository's development branch and hosted demonstration; no `v1.3.0` release is claimed until it is separately tagged and tested. Missing evidence in a later CBOM does not prove that a risk is remediated. Source paths and review notes should be treated as sensitive.
+
 ## Explore the CBOM in an interactive dashboard
 
 **Don't stop at a JSON download.** The [CBOM Intelligence Dashboard](dashboard/README.md) turns the generated CycloneDX 1.6 file into a visual review queue with quantum-risk groupings, file-context triage, evidence locations, migration recommendations and CSV export.

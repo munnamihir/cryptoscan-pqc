@@ -1,4 +1,4 @@
-"""Build an offline interactive HTML dashboard from a CycloneDX 1.6 CBOM.
+"""Build an offline interactive HTML dashboard from a CycloneDX 1.6 or 1.7 CBOM.
 
 This program performs no network activity. Embedded JSON is escaped to prevent
 </script> data from becoming executable markup in the generated report.
@@ -23,7 +23,7 @@ def build_dashboard(cbom_path, output_path, template_path=None):
     if (
         not isinstance(data, dict)
         or data.get("bomFormat") != "CycloneDX"
-        or data.get("specVersion") != "1.6"
+        or data.get("specVersion") not in ("1.6", "1.7")
         or not isinstance(data.get("components"), list)
     ):
         raise ValueError("Expected a CycloneDX 1.6 JSON CBOM with components")
@@ -44,7 +44,7 @@ def build_dashboard(cbom_path, output_path, template_path=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("cbom", help="CycloneDX 1.6 CBOM JSON file")
+    parser.add_argument("cbom", help="CycloneDX 1.6 or 1.7 CBOM JSON file")
     parser.add_argument("-o", "--output", default="cryptoscan-dashboard.html", help="Self-contained output HTML")
     args = parser.parse_args()
     result = build_dashboard(args.cbom, args.output)

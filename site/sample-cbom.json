@@ -15,7 +15,8 @@
     },
     "component": {
       "type": "application",
-      "name": "sample_vulnerable_app (illustrative fixture)"
+      "name": "sample_vulnerable_app (illustrative fixture)",
+      "bom-ref": "demo/sample-application"
     }
   },
   "components": [
@@ -284,6 +285,86 @@
           }
         ]
       }
+    },
+    {
+      "type": "library",
+      "bom-ref": "demo/crypto-library",
+      "name": "Illustrative crypto helper library",
+      "version": "0.0.0-demo"
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "demo/tls12-protocol",
+      "name": "Illustrative TLS 1.2 configuration",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.2",
+          "cipherSuites": [
+            {
+              "name": "TLS_RSA_WITH_AES_128_CBC_SHA",
+              "algorithms": [
+                "crypto/algorithm/rsa",
+                "crypto/algorithm/aes-128"
+              ]
+            }
+          ],
+          "cryptoRefArray": [
+            "demo/example-certificate"
+          ]
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "demo/example-certificate",
+      "name": "Illustrative certificate reference",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "certificateFormat": "X.509",
+          "signatureAlgorithmRef": "crypto/algorithm/rsa",
+          "subjectPublicKeyRef": "demo/public-key"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "demo/public-key",
+      "name": "Illustrative public key",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "crypto/algorithm/rsa"
+        }
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "demo/sample-application",
+      "dependsOn": [
+        "demo/crypto-library",
+        "demo/tls12-protocol"
+      ]
+    },
+    {
+      "ref": "demo/crypto-library",
+      "provides": [
+        "crypto/algorithm/rsa",
+        "crypto/algorithm/ml-kem-768"
+      ]
+    },
+    {
+      "ref": "demo/tls12-protocol"
+    },
+    {
+      "ref": "demo/example-certificate"
+    },
+    {
+      "ref": "demo/public-key"
     }
   ]
 }

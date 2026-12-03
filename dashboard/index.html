@@ -14,6 +14,35 @@
 
 .change-evidence{display:grid;gap:7px;margin-top:15px}.change-row{display:grid;grid-template-columns:90px minmax(0,1fr);align-items:start;gap:10px;border:1px solid var(--border);border-radius:9px;padding:11px}.change-row strong{font-size:12px}.change-row small{display:block;color:var(--muted);overflow-wrap:anywhere}.change-tag{color:#a4efdc;background:#183e39;border-radius:30px;padding:5px 8px;text-align:center;font-size:11px}.change-tag.missing{color:#ffc4bb;background:#4e302f}.file-controls{margin-top:15px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.file-name{overflow-wrap:anywhere}.toolsbar{flex-wrap:wrap}.toolsbar .select{max-width:100%}@media(max-width:650px){.change-row{grid-template-columns:1fr}.toolsbar .search,.toolsbar .select{flex:1 1 100%}}
 
+
+/* Explicit CBOM relationships — scoped interactive dependency map, no network */
+.relation-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.relation-stat{padding:12px 14px;border:1px solid var(--border);border-radius:12px;background:var(--card2)}
+.relation-stat strong{display:block;font-size:22px}.relation-stat small{color:var(--muted);font-size:11px}
+.relation-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}
+.relation-label{font-size:12px;color:var(--muted);font-weight:700}
+.relation-toolbar select,.relation-toolbar input{min-width:150px}
+.relation-toolbar #focusAsset{max-width:340px;flex:1 1 220px}
+.relation-focus{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,1fr) minmax(0,1fr);gap:14px;align-items:stretch}
+.relation-column{background:var(--card2);border-radius:12px;padding:13px;min-width:0;border:1px solid var(--border)}
+.relation-column h3{font-size:12px;text-transform:uppercase;color:var(--muted);letter-spacing:.06em;margin:0 0 12px}
+.relation-node{display:block;width:100%;border-radius:9px;border:1px solid #354b59;background:#182a38;text-align:left;color:var(--text);margin:6px 0;padding:10px;white-space:normal}
+.relation-node:hover{border-color:var(--green);background:#183b3a}
+.relation-node strong{display:block;font-size:12px;overflow-wrap:anywhere}
+.relation-node small{display:block;margin-top:4px;color:var(--muted);font-size:11px;overflow-wrap:anywhere}
+.relation-selected{background:linear-gradient(145deg,#17352f,#142537);border:1px solid #397766;border-radius:12px;padding:18px;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center}
+.relation-selected strong{font-size:17px;overflow-wrap:anywhere}
+.relation-selected p{font-size:11px;color:var(--muted);overflow-wrap:anywhere;margin:0}
+.relation-pill{display:inline-block;border-radius:100px;color:#b3f6d9;background:#193e36;padding:4px 9px;font-size:10px;align-self:center}
+.relation-list{display:grid;gap:8px;margin-top:12px}
+.relation-row{display:grid;grid-template-columns:minmax(0,1fr) 130px minmax(0,1fr);gap:12px;padding:10px 12px;border:1px solid var(--border);border-radius:10px;align-items:center}
+.relation-row strong{font-size:12px;overflow-wrap:anywhere}
+.relation-row small{font-size:10px;color:var(--muted);display:block;overflow-wrap:anywhere}
+.relation-edge{font-size:11px;text-align:center;color:#a1e5db;font-weight:750}
+.relation-title{font-size:15px;margin:0}
+@media(max-width:940px){.relation-focus{grid-template-columns:1fr}.relation-summary{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:650px){.relation-summary{grid-template-columns:1fr 1fr}.relation-row{grid-template-columns:1fr}.relation-edge{text-align:left}}
+
   </style>
 </head>
 <body>
@@ -25,6 +54,7 @@
    <button class="nav-btn" data-scroll="comparison"><span class="glyph">⇄</span>Compare scans</button>
    <button class="nav-btn" data-scroll="triage"><span class="glyph">☑</span>Review decisions</button>
    <button class="nav-btn" data-scroll="findings"><span class="glyph">◎</span>Algorithm findings</button>
+   <button class="nav-btn" data-scroll="relationships"><span class="glyph">◇</span>Asset relationships</button>
    <button class="nav-btn" data-scroll="files"><span class="glyph">≡</span>File explorer</button>
   </nav>
   <div class="side-bottom"><div class="eyebrow">Private by design</div><strong>CBOM never leaves this browser</strong><p>Uploaded JSON is analyzed locally. No account, token or API key is required.</p></div>
@@ -60,7 +90,32 @@
     <div class="toolsbar"><select id="sortFindings" class="select" aria-label="Sort algorithm findings"><option value="priority">Risk and source first</option><option value="source">Most source references</option><option value="references">Most references</option><option value="name">Algorithm name A–Z</option><option value="unreviewed">Unreviewed first</option></select><input id="searchInput" class="search" type="search" aria-label="Search algorithm or file" placeholder="Search algorithm, filename, recommendation..."><select id="statusFilter" class="select" aria-label="Filter by quantum classification"><option value="all">All classifications</option><option value="vulnerable">Quantum-vulnerable</option><option value="broken_classical">Classically broken</option><option value="review">Review</option><option value="safe">Quantum-safe</option><option value="informational">Informational</option></select><select id="decisionFilter" class="select" aria-label="Filter by review decision"><option value="all">All review decisions</option><option value="unreviewed">Unreviewed</option><option value="needs-review">Needs review</option><option value="confirmed">Confirmed usage</option><option value="false-positive">False positive</option><option value="accepted-risk">Accepted risk</option><option value="resolved">Resolved</option></select><select id="contextFilter" class="select" aria-label="Filter by evidence context"><option value="all">All file contexts</option><option value="source">Application source</option><option value="dependency">Dependency metadata</option><option value="documentation">Documentation</option><option value="vendor">Vendored files</option><option value="tests">Tests</option></select></div>
     <div id="findingList" class="results"></div>
    </section>
-   <section id="files" class="section file-title"><div class="panel-head"><div><h2>File explorer <span id="fileTotal" class="micro"></span></h2><p>Search all matched files and prioritize evidence</p></div></div><div class="panel"><div class="toolsbar"><input id="fileSearch" class="search" type="search" aria-label="Search evidence file paths" placeholder="Search file paths..."><select id="fileContext" class="select" aria-label="Filter evidence files by context"><option value="all">All file contexts</option><option value="source">Application source</option><option value="dependency">Dependencies</option><option value="documentation">Documentation</option><option value="vendor">Vendor code</option><option value="tests">Tests and fixtures</option></select><select id="fileSort" class="select" aria-label="Sort evidence files"><option value="priority">Triage first</option><option value="references">Most references</option><option value="algorithms">Most algorithms</option><option value="path">Path A–Z</option></select></div><div id="fileList" class="file-list"></div><div class="file-controls"><p id="filesShown" class="recommend" aria-live="polite"></p><button id="showMoreFiles" class="btn" type="button" hidden>Show 75 more files</button></div></div></section>
+   <section id="relationships" class="section panel workspace-panel" aria-label="Cryptographic asset relationships">
+  <div class="panel-head"><div><h2>Cryptographic asset relationships <span id="relationsCount" class="micro"></span></h2>
+   <p>Trace explicitly declared CycloneDX dependencies, implementations, certificates, keys, and protocol references</p></div><span class="micro">CBOM REFERENCES · NO INFERENCES</span></div>
+  <div id="relationshipMessage" class="panel-note" role="status">Select a CBOM to explore relationships. The scanner currently emits algorithm inventories without explicit relationship edges.</div>
+  <div class="relation-summary" id="relationStats"></div>
+  <div class="relation-toolbar toolsbar">
+    <label class="relation-label" for="focusAsset">Inspect asset</label>
+    <select id="focusAsset" class="select" aria-label="Select cryptographic asset to inspect"></select>
+    <input id="relationSearch" class="search" type="search" aria-label="Search relationship assets and references" placeholder="Search component, asset, ref...">
+    <select id="relationFilter" class="select" aria-label="Filter relationship type">
+      <option value="all">All relationship types</option>
+      <option value="dependsOn">Depends on</option>
+      <option value="provides">Provides / implements</option>
+      <option value="related">Related crypto assets</option>
+      <option value="protocol">Protocol / cipher suite</option>
+      <option value="certificate">Certificate references</option>
+      <option value="key">Key / secured by</option>
+    </select>
+    <button class="btn" type="button" id="exportRelationships" disabled>↓ Export relationships CSV</button>
+  </div>
+  <div id="relationshipFocus" class="relation-focus" aria-live="polite"></div>
+  <div class="panel-head" style="margin-top:20px"><div><h3 class="relation-title">Declared links</h3><p>Source → destination. A <em>provides</em> link does not establish runtime use.</p></div></div>
+  <div id="relationshipList" class="relation-list"></div>
+  <div class="file-controls"><p id="relationshipsShown" class="recommend" aria-live="polite"></p><button id="moreRelations" class="btn" type="button" hidden>Show 50 more relationships</button></div>
+</section>
+<section id="files" class="section file-title"><div class="panel-head"><div><h2>File explorer <span id="fileTotal" class="micro"></span></h2><p>Search all matched files and prioritize evidence</p></div></div><div class="panel"><div class="toolsbar"><input id="fileSearch" class="search" type="search" aria-label="Search evidence file paths" placeholder="Search file paths..."><select id="fileContext" class="select" aria-label="Filter evidence files by context"><option value="all">All file contexts</option><option value="source">Application source</option><option value="dependency">Dependencies</option><option value="documentation">Documentation</option><option value="vendor">Vendor code</option><option value="tests">Tests and fixtures</option></select><select id="fileSort" class="select" aria-label="Sort evidence files"><option value="priority">Triage first</option><option value="references">Most references</option><option value="algorithms">Most algorithms</option><option value="path">Path A–Z</option></select></div><div id="fileList" class="file-list"></div><div class="file-controls"><p id="filesShown" class="recommend" aria-live="polite"></p><button id="showMoreFiles" class="btn" type="button" hidden>Show 75 more files</button></div></div></section>
   </div>
   <footer class="footer"><span>CryptoScan PQC · CycloneDX 1.6 / 1.7 investigation viewer</span><span>Heuristic discovery ≠ verified exploitability · Files remain on your device</span></footer>
  </main>
@@ -68,7 +123,7 @@
 <script id="bootstrap-data" type="application/json">null</script>
 <script>
 (()=>{'use strict';
-const $=id=>document.getElementById(id);let report=null;let records=[];let fileIndex=[];let lastFilename='cbom';let baseline=null;let baselineRecords=[];let baselineFilename='';let comparison=null;let reviewDecisions=new Map();let filesVisible=75;const statusOrder=['vulnerable','broken_classical','review','informational','safe','unknown'];const statuses={vulnerable:{label:'Quantum-vulnerable',color:'#ff817e'},broken_classical:{label:'Classically broken',color:'#f09eb2'},review:{label:'Review',color:'#eac68e'},informational:{label:'Informational',color:'#8aafff'},safe:{label:'Quantum-safe',color:'#64e8bd'},unknown:{label:'Unclassified',color:'#95a7bb'}};const contexts={source:{label:'Application source',color:'#64e8bd'},dependency:{label:'Dependency metadata',color:'#8aafff'},documentation:{label:'Documentation',color:'#eac68e'},vendor:{label:'Vendored code',color:'#c3a7ff'},tests:{label:'Tests / fixtures',color:'#fa96b3'}};
+const $=id=>document.getElementById(id);let report=null;let records=[];let fileIndex=[];let lastFilename='cbom';let baseline=null;let baselineRecords=[];let baselineFilename='';let comparison=null;let reviewDecisions=new Map();let filesVisible=75;let graph=null;let graphFocusRef='';let relationshipsVisible=50;const statusOrder=['vulnerable','broken_classical','review','informational','safe','unknown'];const statuses={vulnerable:{label:'Quantum-vulnerable',color:'#ff817e'},broken_classical:{label:'Classically broken',color:'#f09eb2'},review:{label:'Review',color:'#eac68e'},informational:{label:'Informational',color:'#8aafff'},safe:{label:'Quantum-safe',color:'#64e8bd'},unknown:{label:'Unclassified',color:'#95a7bb'}};const contexts={source:{label:'Application source',color:'#64e8bd'},dependency:{label:'Dependency metadata',color:'#8aafff'},documentation:{label:'Documentation',color:'#eac68e'},vendor:{label:'Vendored code',color:'#c3a7ff'},tests:{label:'Tests / fixtures',color:'#fa96b3'}};
 function el(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=String(text);return n;}
 function count(a){return a.reduce((n,x)=>n+x,0)}
 function kind(path){const p=String(path).toLowerCase(),base=p.split('/').pop();if(/(^|\/)(vendor|node_modules|third_party|dist|build|\.venv)\//.test(p))return 'vendor';if(/(^|\/)(test|tests|__tests__|fixtures|spec|samples)\//.test(p)||/(_test\.|\.test\.|\.spec\.)/.test(base))return 'tests';if(/(^|\/)(docs?|documentation)\//.test(p)||/\.(md|mdx|rst|txt|adoc|pdf)$/.test(base)||['readme','license','changelog'].some(s=>base.startsWith(s)))return 'documentation';if(['package-lock.json','yarn.lock','pnpm-lock.yaml','package.json','go.sum','go.mod','poetry.lock','pipfile.lock','requirements.txt','cargo.lock','composer.lock','gemfile.lock','pom.xml'].includes(base))return 'dependency';return 'source'}
@@ -164,6 +219,59 @@ async function importDecisionFile(file){
   }catch(e){showError('Could not import decisions: '+e.message)}
 }
 
+
+function buildRelationshipGraph(data){
+  // Relationships are sourced exclusively from explicit CycloneDX bom-ref
+  // references. Never infer edges from matching algorithm names or locations.
+  const nodes=new Map(),edges=[],seen=new Set();
+  function addNode(component){
+    if(!component||typeof component['bom-ref']!=='string'||!component['bom-ref'])return;
+    const ref=component['bom-ref'];
+    if(nodes.has(ref))return;
+    const assetType=component.cryptoProperties?.assetType;
+    nodes.set(ref,{ref,name:String(component.name||ref),type:String(assetType||component.type||'component'),unresolved:false});
+  }
+  addNode(data?.metadata?.component);
+  for(const c of Array.isArray(data?.components)?data.components:[])addNode(c);
+  for(const s of Array.isArray(data?.services)?data.services:[])addNode({...s,type:'service'});
+  function edge(from,to,kind,source){
+    if(typeof from!=='string'||!from||typeof to!=='string'||!to)return;
+    const key=JSON.stringify([from,to,kind,source]);
+    if(seen.has(key))return;seen.add(key);
+    for(const ref of [from,to])if(!nodes.has(ref))nodes.set(ref,{ref,name:ref,type:'unresolved reference',unresolved:true});
+    edges.push({from,to,kind,source});
+  }
+  for(const d of Array.isArray(data?.dependencies)?data.dependencies:[]){
+    if(!d||typeof d.ref!=='string')continue;
+    for(const to of Array.isArray(d.dependsOn)?d.dependsOn:[])edge(d.ref,to,'dependsOn','dependencies.dependsOn');
+    for(const to of Array.isArray(d.provides)?d.provides:[])edge(d.ref,to,'provides','dependencies.provides');
+  }
+  for(const c of Array.isArray(data?.components)?data.components:[]){
+    const from=c?.['bom-ref'];
+    if(!from)continue;
+    const cp=c.cryptoProperties||{},cert=cp.certificateProperties||{},protocol=cp.protocolProperties||{},material=cp.relatedCryptoMaterialProperties||{};
+    const related=arr=>{for(const r of Array.isArray(arr)?arr:[])if(r&&typeof r.ref==='string')edge(from,r.ref,'related',r.type?'relatedCryptographicAssets.'+String(r.type):'relatedCryptographicAssets')};
+    related(cert.relatedCryptographicAssets);
+    related(material.relatedCryptographicAssets);
+    related(protocol.relatedCryptographicAssets);
+    for(const to of Array.isArray(protocol.cryptoRefArray)?protocol.cryptoRefArray:[])edge(from,to,'protocol','protocolProperties.cryptoRefArray');
+    for(const suite of Array.isArray(protocol.cipherSuites)?protocol.cipherSuites:[])for(const to of Array.isArray(suite?.algorithms)?suite.algorithms:[])edge(from,to,'protocol','protocolProperties.cipherSuites.algorithms');
+    edge(from,cert.signatureAlgorithmRef,'certificate','certificateProperties.signatureAlgorithmRef');
+    edge(from,cert.subjectPublicKeyRef,'certificate','certificateProperties.subjectPublicKeyRef');
+    edge(from,material.algorithmRef,'key','relatedCryptoMaterialProperties.algorithmRef');
+    edge(from,material.securedBy?.algorithmRef,'key','relatedCryptoMaterialProperties.securedBy.algorithmRef');
+  }
+  return {nodes,edges,unresolved:[...nodes.values()].filter(n=>n.unresolved).length};
+}
+function matchingRelationshipEdges(graph,term='',kind='all'){
+  const query=String(term).trim().toLowerCase();
+  return graph.edges.filter(e=>{
+    if(kind!=='all'&&e.kind!==kind)return false;
+    const a=graph.nodes.get(e.from),b=graph.nodes.get(e.to);
+    return !query||[e.from,e.to,a?.name,b?.name,a?.type,b?.type,e.kind,e.source].some(s=>String(s||'').toLowerCase().includes(query));
+  });
+}
+
 function stats(){const paths=new Map(),ctx={source:0,dependency:0,documentation:0,vendor:0,tests:0};for(const a of records)for(const o of a.occurrences){ctx[o.kind]++;const f=paths.get(o.path)||{path:o.path,kind:o.kind,algorithms:new Set(),occurrences:0,vulnerable:0};f.occurrences++;f.algorithms.add(a.name);if(a.status==='vulnerable'||a.status==='broken_classical')f.vulnerable++;paths.set(o.path,f);}fileIndex=[...paths.values()].sort((a,b)=>((b.vulnerable?1000:0)+(b.kind==='source'?100:0)+b.vulnerable*5+b.occurrences)-((a.vulnerable?1000:0)+(a.kind==='source'?100:0)+a.vulnerable*5+a.occurrences));return {paths,ctx};}
 function bars(mount,items){mount.replaceChildren();const max=Math.max(...items.map(x=>x[1]),1);for(const [label,n,color]of items){const row=el('div','barrow'),txt=el('span','lbl',label),track=el('div','track'),fill=el('div','fill'),num=el('span','n',n);fill.style.width=(n/max*100)+'%';fill.style.background=color;track.append(fill);row.append(txt,track,num);mount.append(row)}}
 function badge(status){const span=el('span','tag '+status,statuses[status]?.label||status);return span;}
@@ -225,6 +333,80 @@ function filteredFiles(items,query,context,sort){
     return weight(b)-weight(a)||a.path.localeCompare(b.path);
   });
 }
+
+function relationDisplayName(node){return node.name+(node.unresolved?' · unresolved':'')}
+function renderRelationships(){
+  const statsMount=$('relationStats'),list=$('relationshipList'),focusMount=$('relationshipFocus');
+  statsMount.replaceChildren();list.replaceChildren();focusMount.replaceChildren();
+  if(!report)return;
+  graph=buildRelationshipGraph(report);
+  const rel=graph.edges;
+  $('relationsCount').textContent='· '+rel.length+' explicit links';
+  const hasData=rel.length>0;
+  const msg=hasData
+    ?'Showing explicit CBOM relationships only. dependsOn means declared dependency; provides means implementation, not proven runtime use. Unknown referenced assets appear as unresolved.'
+    :'This CBOM declares no asset relationships. The CryptoScan source scanner currently emits algorithm inventory without explicit dependency links. No relationships have been inferred.';
+  $('relationshipMessage').textContent=msg;
+  $('exportRelationships').disabled=!hasData;
+  for(const [label,value] of [['Declared relationships',rel.length],['Named assets',graph.nodes.size-graph.unresolved],['Unresolved references',graph.unresolved]]){
+    const n=el('div','relation-stat');n.append(el('strong','',value),el('small','',label));statsMount.append(n);
+  }
+  const select=$('focusAsset'),previous=graphFocusRef;
+  select.replaceChildren();
+  const items=[...graph.nodes.values()].sort((a,b)=>Number(a.unresolved)-Number(b.unresolved)||a.name.localeCompare(b.name));
+  for(const node of items){const op=el('option','',node.name+' · '+node.type+(node.unresolved?' (unresolved)':''));op.value=node.ref;select.append(op)}
+  const preferred=report?.metadata?.component?.['bom-ref'];
+  graphFocusRef=graph.nodes.has(previous)?previous:graph.nodes.has(preferred)?preferred:rel[0]?.from||items[0]?.ref||'';
+  if(graphFocusRef)select.value=graphFocusRef;
+  if(!items.length)select.disabled=true;else select.disabled=false;
+  renderRelationshipDetails();
+}
+function renderRelationshipDetails(){
+  const mount=$('relationshipFocus'),list=$('relationshipList');mount.replaceChildren();list.replaceChildren();
+  if(!graph)return;
+  const node=graph.nodes.get(graphFocusRef);
+  const filter=$('relationFilter').value,query=$('relationSearch').value;
+  const links=matchingRelationshipEdges(graph,query,filter);
+  const incoming=graph.edges.filter(e=>e.to===graphFocusRef&&(filter==='all'||e.kind===filter));
+  const outgoing=graph.edges.filter(e=>e.from===graphFocusRef&&(filter==='all'||e.kind===filter));
+  function relatedPanel(heading,refs,direction){
+    const col=el('div','relation-column');col.append(el('h3','',heading+' ('+refs.length+')'));
+    if(!refs.length)col.append(el('p','workspace-note','No declared links in this direction.'));
+    for(const edge of refs.slice(0,16)){
+      const other=graph.nodes.get(direction==='in'?edge.from:edge.to);
+      const btn=el('button','relation-node');btn.type='button';
+      btn.append(el('strong','',relationDisplayName(other)),el('small','',(other.type||'unknown')+' · '+edge.kind));
+      btn.addEventListener('click',()=>{graphFocusRef=other.ref;$('focusAsset').value=other.ref;renderRelationshipDetails()});
+      col.append(btn);
+    }
+    if(refs.length>16)col.append(el('p','workspace-note','Showing 16 of '+refs.length+' direct links. Search the list below for others.'));
+    return col;
+  }
+  if(node){
+    const middle=el('div','relation-selected');
+    middle.append(el('span','relation-pill',node.type),el('strong','',node.name),el('p','',node.ref));
+    if(node.unresolved)middle.append(el('p','workspace-note','Referenced in CBOM, but no matching component metadata was supplied.'));
+    mount.append(relatedPanel('Links into selected asset',incoming,'in'),middle,relatedPanel('Links from selected asset',outgoing,'out'));
+  }
+  $('relationshipsShown').textContent='Showing '+Math.min(relationshipsVisible,links.length)+' of '+links.length+' matching links.';
+  for(const edge of links.slice(0,relationshipsVisible)){
+    const from=graph.nodes.get(edge.from),to=graph.nodes.get(edge.to),row=el('div','relation-row');
+    const left=el('div'),mid=el('div','relation-edge'),right=el('div');
+    left.append(el('strong','',relationDisplayName(from)),el('small','',from.type));
+    mid.append(el('span','',edge.kind==='provides'?'IMPLEMENTS →':edge.kind==='dependsOn'?'DEPENDS ON →':edge.kind.toUpperCase()+' →'),el('small','',edge.source));
+    right.append(el('strong','',relationDisplayName(to)),el('small','',to.type));
+    row.append(left,mid,right);list.append(row);
+  }
+  $('moreRelations').hidden=relationshipsVisible>=links.length;
+  if(!links.length)list.append(el('p','workspace-note',graph.edges.length?'No relationships match these filters.':'No relationship edges were supplied by this CBOM.'));
+}
+function exportRelationshipCsv(){
+  if(!graph||!graph.edges.length)return;
+  const rows=[['From asset','From type','From bom-ref','Relationship','Source field','To asset','To type','To bom-ref','Target resolved']];
+  for(const e of graph.edges){const a=graph.nodes.get(e.from),b=graph.nodes.get(e.to);rows.push([a.name,a.type,a.ref,e.kind,e.source,b.name,b.type,b.ref,!b.unresolved?'yes':'no'])}
+  downloadText('cryptoscan-asset-relationships.csv',rows.map(row=>row.map(escapeCsv).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+}
+
 function renderFiles(){
   const mount=$('fileList');mount.replaceChildren();
   const list=filteredFiles(fileIndex,$('fileSearch').value,$('fileContext').value,$('fileSort').value);
@@ -240,9 +422,9 @@ function renderFiles(){
   $('filesShown').textContent='Showing '+shown.length+' of '+list.length+' matching files.';
   $('showMoreFiles').hidden=filesVisible>=list.length;
 }
-function render(){const s=stats();$('metricAlgorithms').textContent=records.length;$('metricRisk').textContent=records.filter(x=>x.status==='vulnerable'||x.status==='broken_classical').length;$('metricOcc').textContent=records.reduce((n,x)=>n+x.occurrences.length,0);$('metricFiles').textContent=fileIndex.length;$('riskFoot').textContent='Algorithms to investigate';$('reportTitle').textContent=`Report loaded · ${report?.metadata?.component?.name||lastFilename}`;const date=report?.metadata?.timestamp;let dt='';if(date){const d=new Date(date);dt=Number.isNaN(d.valueOf())?'':d.toLocaleString()}$('reportMeta').textContent=`CycloneDX ${report.specVersion}  ·  ${dt||'Date not provided'}  ·  ${report?.metadata?.tools?.components?.[0]?.name||'Scanner not specified'}  ·  ${lastFilename}`;$('empty').classList.add('hide');$('dataViews').classList.remove('hide');$('exportCsv').disabled=false;bars($('riskBars'),statusOrder.filter(s=>records.some(a=>a.status===s)).map(s=>[statuses[s].label,records.filter(a=>a.status===s).length,statuses[s].color]));bars($('contextBars'),Object.keys(contexts).map(k=>[contexts[k].label,s.ctx[k],contexts[k].color]));priority();renderComparison();renderReviews();renderFindings();renderFiles()}
+function render(){const s=stats();$('metricAlgorithms').textContent=records.length;$('metricRisk').textContent=records.filter(x=>x.status==='vulnerable'||x.status==='broken_classical').length;$('metricOcc').textContent=records.reduce((n,x)=>n+x.occurrences.length,0);$('metricFiles').textContent=fileIndex.length;$('riskFoot').textContent='Algorithms to investigate';$('reportTitle').textContent=`Report loaded · ${report?.metadata?.component?.name||lastFilename}`;const date=report?.metadata?.timestamp;let dt='';if(date){const d=new Date(date);dt=Number.isNaN(d.valueOf())?'':d.toLocaleString()}$('reportMeta').textContent=`CycloneDX ${report.specVersion}  ·  ${dt||'Date not provided'}  ·  ${report?.metadata?.tools?.components?.[0]?.name||'Scanner not specified'}  ·  ${lastFilename}`;$('empty').classList.add('hide');$('dataViews').classList.remove('hide');$('exportCsv').disabled=false;bars($('riskBars'),statusOrder.filter(s=>records.some(a=>a.status===s)).map(s=>[statuses[s].label,records.filter(a=>a.status===s).length,statuses[s].color]));bars($('contextBars'),Object.keys(contexts).map(k=>[contexts[k].label,s.ctx[k],contexts[k].color]));priority();renderComparison();renderReviews();renderFindings();renderRelationships();renderFiles()}
 function showError(message){$('error').textContent=message;$('error').classList.remove('hide')}
-function load(data,name){try{const parsed=normalize(data);report=data;records=parsed;reviewDecisions=new Map();filesVisible=75;lastFilename=name||'CBOM JSON';$('error').classList.add('hide');$('searchInput').value='';$('statusFilter').value='all';$('contextFilter').value='all';$('decisionFilter').value='all';$('sortFindings').value='priority';$('fileSearch').value='';$('fileContext').value='all';$('fileSort').value='priority';render()}catch(e){showError('Could not open CBOM: '+e.message)}}
+function load(data,name){try{const parsed=normalize(data);report=data;records=parsed;reviewDecisions=new Map();filesVisible=75;graphFocusRef='';relationshipsVisible=50;lastFilename=name||'CBOM JSON';$('error').classList.add('hide');$('searchInput').value='';$('statusFilter').value='all';$('contextFilter').value='all';$('decisionFilter').value='all';$('sortFindings').value='priority';$('fileSearch').value='';$('fileContext').value='all';$('fileSort').value='priority';render()}catch(e){showError('Could not open CBOM: '+e.message)}}
 async function openFile(file){if(!file)return;if(file.size>30*1024*1024){showError('The JSON file is larger than the 30 MB browser viewer limit.');return}try{const t=await file.text();load(JSON.parse(t),file.name)}catch(e){showError('Unable to read JSON: '+e.message)}}
 async function loadBaseline(file){
   if(!file)return;
@@ -283,6 +465,11 @@ $('decisionFilter').addEventListener('change',renderFindings);
 $('sortFindings').addEventListener('change',renderFindings);
 for(const id of ['fileSearch','fileContext','fileSort'])$(id).addEventListener(id==='fileSearch'?'input':'change',()=>{filesVisible=75;renderFiles()});
 $('showMoreFiles').addEventListener('click',()=>{filesVisible+=75;renderFiles()});
+$('focusAsset').addEventListener('change',value=>{graphFocusRef=$('focusAsset').value;renderRelationshipDetails()});
+$('relationSearch').addEventListener('input',()=>{relationshipsVisible=50;renderRelationshipDetails()});
+$('relationFilter').addEventListener('change',()=>{relationshipsVisible=50;renderRelationshipDetails()});
+$('moreRelations').addEventListener('click',()=>{relationshipsVisible+=50;renderRelationshipDetails()});
+$('exportRelationships').addEventListener('click',exportRelationshipCsv);
 $('exportMemo').addEventListener('click',exportMemo);
 $('exportChanges').addEventListener('click',exportChangesCsv);
 
@@ -293,7 +480,7 @@ $('exportReviews').addEventListener('click',exportDecisionJson);
 $('importReviews').addEventListener('click',()=>$('reviewFile').click());
 $('reviewFile').addEventListener('change',e=>{importDecisionFile(e.target.files[0]);e.target.value=''});
 $('repoInput').addEventListener('input',()=>{renderFindings();renderFiles()});document.querySelectorAll('[data-scroll]').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x===b));$(b.dataset.scroll).scrollIntoView({behavior:'smooth'})}));const drop=$('dropzone');drop.addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('drop')});drop.addEventListener('dragleave',e=>{if(!drop.contains(e.relatedTarget))drop.classList.remove('drop')});drop.addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('drop');openFile(e.dataTransfer?.files?.[0])});try{const bootstrap=JSON.parse($('bootstrap-data').textContent||'null');if(bootstrap)load(bootstrap,'included CBOM (local preview)')}catch(e){showError('Preview data could not be read: '+e.message)};
-window.CryptoScanDashboard={load,normalize,kind,compareReports,evidenceDeltas,orderedFindings,filteredFiles,buildMemo,assetKey,stats:()=>({algorithms:records.length,files:fileIndex.length}),getReviewDecisions:()=>[...reviewDecisions.entries()]};
+window.CryptoScanDashboard={load,normalize,kind,compareReports,evidenceDeltas,orderedFindings,filteredFiles,buildMemo,buildRelationshipGraph,matchingRelationshipEdges,assetKey,stats:()=>({algorithms:records.length,files:fileIndex.length}),getReviewDecisions:()=>[...reviewDecisions.entries()]};
 })();
 </script>
 </body>

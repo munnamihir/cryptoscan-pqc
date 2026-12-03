@@ -11,7 +11,9 @@
 ## Shareable links
 
 - Repository: https://github.com/munnamihir/cryptoscan-pqc
-- Tested release: https://github.com/munnamihir/cryptoscan-pqc/releases/tag/v1.1.0
+- Tested release: https://github.com/munnamihir/cryptoscan-pqc/releases/tag/v1.2.0
+- Live sample dashboard (no account, intentionally synthetic data): https://cryptoscan-pqc-demo.vercel.app/
+- Verified GitHub Action consumer run (CBOM + HTML artifacts): https://github.com/munnamihir/QuantumMail-v2/actions/runs/46708744699
 - Demo run (read-only to visitors): https://github.com/munnamihir/cryptoscan-pqc/actions/runs/45247523530
 - Copyable workflow (best first step for visitors): https://github.com/munnamihir/cryptoscan-pqc/blob/main/examples/pqc-scan.yml
 - Integration example: https://github.com/munnamihir/cryptoscan-pqc/blob/main/examples/pqc-scan.yml

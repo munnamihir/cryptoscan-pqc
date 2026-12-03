@@ -57,6 +57,27 @@ class DashboardBuilderTests(unittest.TestCase):
             with self.subTest(data=data), self.assertRaises(ValueError):
                 build_dashboard(self.write(data), self.root / "report.html")
 
+
+    def test_accepts_cyclonedx_17_view_only(self):
+        cbom = {
+            "bomFormat": "CycloneDX",
+            "specVersion": "1.7",
+            "components": [
+                {"type": "cryptographic-asset", "bom-ref": "algo/aes256",
+                 "name": "AES-256", "cryptoProperties": {"assetType": "algorithm"}},
+                {"type": "cryptographic-asset", "bom-ref": "cert/01",
+                 "name": "Example certificate", "cryptoProperties": {"assetType": "certificate"}},
+            ],
+        }
+        output = self.root / "viewer-1.7.html"
+        build_dashboard(self.write(cbom), output)
+        content = output.read_text(encoding="utf-8")
+        marker = '<script id="bootstrap-data" type="application/json">'
+        embedded = json.loads(content.split(marker, 1)[1].split("</script>", 1)[0])
+        self.assertEqual(embedded, cbom)
+        self.assertIn("Baseline comparison", content)
+        self.assertIn("Investigation decisions", content)
+
     def test_dashboard_javascript_syntax(self):
         node = shutil.which("node")
         if not node:

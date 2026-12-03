@@ -3,7 +3,8 @@
 **Live sample viewer:** https://cryptoscan-pqc-demo.vercel.app/
 
 - `index.html` is a generated, standalone copy of the offline dashboard with **illustrative sample CBOM data** preloaded. It is not a verified live scan and contains no private application findings.
-- `sample-cbom.json` is the matching downloadable fixture, assembled from intentionally vulnerable sample files checked into the repository.
+- `sample-cbom.json` is the matching downloadable current fixture, assembled from intentionally vulnerable sample files checked into the repository.
+- `sample-baseline.json` is an illustrative, deliberately different earlier snapshot to exercise comparison. It is not a historical scan.
 - The demo is static and has no backend for CBOM uploads. When users load their own CBOM, the dashboard reads it in the browser; the hosting provider can still record normal page requests.
 
 ## Regenerate sample demo
@@ -14,7 +15,7 @@ python scripts/build_public_demo.py --check
 python -m unittest discover -s tests -v
 ```
 
-Then commit the updated `site/index.html` and `site/sample-cbom.json` as needed.
+Then commit the updated `site/index.html` and `site/sample-cbom.json` and `site/sample-baseline.json` as needed.
 
 ## Hosting and maintenance
 

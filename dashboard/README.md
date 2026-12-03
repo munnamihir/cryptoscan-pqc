@@ -1,6 +1,6 @@
 # CryptoScan PQC — CBOM Intelligence Dashboard
 
-A local-first, no-backend interactive viewer for **CycloneDX 1.6** CBOM JSON.
+A local-first, no-backend interactive viewer for **CycloneDX 1.6 or 1.7** CBOM JSON.
 
 ## What it does
 
@@ -9,7 +9,11 @@ A local-first, no-backend interactive viewer for **CycloneDX 1.6** CBOM JSON.
 - Explores algorithm recommendations and potential migration replacements.
 - Searches/filter findings and exports a CSV review list.
 - Optional `owner/repo` text box links file and line references to GitHub for manual review.
-- No telemetry, hosted APIs, or external JavaScript. JSON stays in your browser.
+- **Baseline comparison:** Import an earlier CBOM to see new/missing references, algorithm inventory changes and classification differences. Results are comparisons of scan evidence—not proof of migration or remediation.
+- **Investigation decisions:** Mark each algorithm as needs review, confirmed usage, false positive, accepted risk or resolved; add reviewer notes, filter by decision, export CSV/JSON and restore a matching JSON decision export.
+- **CycloneDX 1.6 / 1.7 viewer compatibility:** Both JSON versions are accepted for browsing. The scanner CLI still **emits 1.6**; this does not claim 1.7 producer support or comprehensive parsing of all 1.7 crypto asset relationships.
+- **Algorithm-only scope:** Non-algorithm cryptographic assets (certificates, keys, protocols) in a CBOM are not shown or counted as algorithms. Without CryptoScan-specific properties, classifications are "Unclassified".
+- No telemetry, hosted APIs, or external JavaScript. JSON and review decisions stay in your browser tab until you export them.
 
 **Important:** Algorithm references are heuristic matches, **not confirmed vulnerabilities, compliance determinations, or proof of effective deployment**. A CBOM is a snapshot, not a trend or security score.
 
@@ -38,4 +42,4 @@ The **published Marketplace Action `@v1.2.0`** automatically uploads `<artifact-
 
 ## Privacy
 
-Opening a dashboard locally does not send the CBOM to a server. However, generated HTML **contains the source CBOM inline**, including file names and line references. Do not publish or forward it if those paths are sensitive. The viewer only builds GitHub links if a user types an optional repository identifier.
+Opening a dashboard locally does not send the CBOM or review notes to a server. Review decisions are only held in browser tab memory; export them before closing or reloading. However, generated HTML **contains the source CBOM inline**, including file names and line references. Do not publish or forward it if those paths are sensitive. The viewer only builds GitHub links if a user types an optional repository identifier.

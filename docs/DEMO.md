@@ -12,7 +12,7 @@ GitHub requires write access to manually trigger a workflow in a repository. The
 
 ## 2. Try the public interactive example
 
-The [static demo viewer](../site/index.html) contains only synthetic example findings from intentionally vulnerable fixture code. It is not a live scan and should not be interpreted as measured project security. Import your own CycloneDX report locally in the browser or download the [example CBOM](../site/sample-cbom.json). A hosted URL will be added once deployment is verified.
+The [live interactive demo](https://cryptoscan-pqc-demo.vercel.app/) (or [offline viewer snapshot](../site/index.html)) contains only illustrative example findings from intentionally vulnerable fixture code. It is not a live scan and should not be interpreted as measured project security. Import your own CycloneDX report locally in the browser or download the [example CBOM](../site/sample-cbom.json). The site requires no account; custom CBOMs are parsed locally in your browser rather than sent to a dashboard server.
 
 ## 3. Run it locally
 

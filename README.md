@@ -10,9 +10,9 @@
 
 ### Try CryptoScan before installing it
 
-**[Explore the interactive sample dashboard](site/index.html)** · **[Download example CBOM](site/sample-cbom.json)** · **[Give structured feedback](https://github.com/munnamihir/cryptoscan-pqc/issues/new/choose)**
+**[🌐 Try the live interactive demo](https://cryptoscan-pqc-demo.vercel.app/)** · **[Download example CBOM](https://cryptoscan-pqc-demo.vercel.app/sample-cbom.json)** · **[Give structured feedback](https://github.com/munnamihir/cryptoscan-pqc/issues/new/choose)**
 
-The interactive preview opens with **illustrative data from the intentionally vulnerable sample app**, not a live scan or real user's repository. You can import your own CycloneDX 1.6 CBOM locally in the browser; no application backend receives the uploaded file. A hosted demo link will appear here once deployed and verified.
+The interactive preview opens with **illustrative data from the intentionally vulnerable sample app**, not a live scan or real user's repository. You can import your own CycloneDX 1.6 CBOM locally in the browser; no application backend receives the uploaded file. The static site is available via Vercel, and the committed [viewer snapshot](site/index.html) can also be opened offline. Imported CBOMs are processed locally by the viewer. The hosting platform may still log ordinary web requests; no CBOM content is sent by the viewer.
 
 **60-second GitHub Actions setup:** Copy [`examples/pqc-scan.yml`](examples/pqc-scan.yml) to `.github/workflows/pqc-scan.yml` in a repository you control, commit, then download `cryptoscan-cbom` and `cryptoscan-cbom-dashboard` from the Actions run. The first scan is inventory-only and doesn't fail your CI.
 

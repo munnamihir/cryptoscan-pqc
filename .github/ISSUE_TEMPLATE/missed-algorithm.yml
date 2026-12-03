@@ -1,0 +1,52 @@
+name: "Missed algorithm / detection gap"
+description: "Suggest a safe, minimal pattern CryptoScan should recognize"
+title: "[Missing detection] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Include a short *public or synthetic* example, language, and expected algorithm. Do not publish proprietary source code or security vulnerabilities.
+  - type: input
+    id: algorithm
+    attributes:
+      label: Algorithm or primitive
+      placeholder: "ECDH, ML-DSA, a specific API call..."
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language or file type
+      options:
+        - Python
+        - JavaScript / TypeScript
+        - Java / Kotlin
+        - C# / .NET
+        - Go
+        - C / C++
+        - Configuration / certificate
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal reproducible sample
+      description: Only public or synthetic data; include API/library name and desired classification.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      placeholder: "The algorithm inventory should report..."
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: This example contains no secrets or private code.
+          required: true

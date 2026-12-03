@@ -1,0 +1,54 @@
+name: "False positive / unexpected cryptography finding"
+description: "Report an algorithm detection that appears incorrect or misleading"
+title: "[False positive] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve detection quality. Do not include credentials, private source code, or confidential repository paths. Use a minimal sanitized example.
+  - type: input
+    id: action_version
+    attributes:
+      label: CryptoScan version
+      description: Example v1.2.0 GitHub Action or Python package 0.1.2
+      placeholder: "v1.2.0"
+    validations:
+      required: true
+  - type: input
+    id: algorithm
+    attributes:
+      label: Detected algorithm
+      placeholder: "RSA, ECDSA, ML-KEM-768, etc."
+    validations:
+      required: true
+  - type: dropdown
+    id: context
+    attributes:
+      label: Where was the reference found?
+      options:
+        - Application source
+        - Dependency or lockfile
+        - Documentation or comments
+        - Vendored code
+        - Test or fixture
+        - Other / not sure
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Sanitized reproduction
+      description: Provide a small code/config snippet and expected vs actual classification.
+      placeholder: |
+        Example: ...
+        Expected: ...
+        Actual: ...
+    validations:
+      required: true
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: I removed secrets, sensitive file paths, and private source code.
+          required: true

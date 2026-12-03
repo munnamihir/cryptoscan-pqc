@@ -28,6 +28,12 @@ The [interactive demo](https://cryptoscan-pqc-demo.vercel.app/) now supports **C
 
 **Important:** GitHub Action release `@v1.2.0` and the PyPI CLI still emit **CycloneDX 1.6**. The newer workspace is on the repository's development branch and hosted demonstration; no `v1.3.0` release is claimed until it is separately tagged and tested. Missing evidence in a later CBOM does not prove that a risk is remediated. Source paths and review notes should be treated as sensitive.
 
+## Explicit cryptographic asset relationship explorer (v1.3 development)
+
+The latest [live demo](https://cryptoscan-pqc-demo.vercel.app/) now includes a **relationship map** for CBOMs that explicitly declare component dependencies, library implementations, protocol/cipher-suite references, and certificate or key asset references. Navigate inbound and outbound links, filter by relationship type, inspect unresolved bom-refs, and export a CSV inventory of declared links.
+
+**Important:** The published `@v1.2.0` scanner does **not** identify these relationships; its source scans only emit algorithm inventories. The demo includes **illustrative relationships assembled by hand** to demonstrate interoperability with richer CBOMs. A `provides` edge signals implementation, not verified use. No links are invented from shared file paths or algorithm names.
+
 ## Explore the CBOM in an interactive dashboard
 
 **Don't stop at a JSON download.** The [CBOM Intelligence Dashboard](dashboard/README.md) turns the generated CycloneDX 1.6 file into a visual review queue with quantum-risk groupings, file-context triage, evidence locations, migration recommendations and CSV export.

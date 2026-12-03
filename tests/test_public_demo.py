@@ -21,12 +21,21 @@ class PublicDemoTests(unittest.TestCase):
         self.assertEqual(sample["specVersion"], "1.6")
         self.assertIn("illustrative", sample["metadata"]["component"]["name"])
         self.assertGreaterEqual(len(sample["components"]), 5)
-        for component in sample["components"]:
+        algorithms = [c for c in sample["components"] if c.get("cryptoProperties", {}).get("assetType") == "algorithm"]
+        self.assertEqual(len(algorithms), 7)
+        self.assertTrue(sample.get("dependencies"), "Illustrative graph dependencies must be present")
+        self.assertEqual(sample["metadata"]["component"]["bom-ref"], "demo/sample-application")
+        for component in algorithms:
             self.assertEqual(component["type"], "cryptographic-asset")
             self.assertTrue(component["evidence"]["occurrences"])
             for occurrence in component["evidence"]["occurrences"]:
                 self.assertTrue(occurrence["location"].startswith("sample_vulnerable_app/"))
                 self.assertGreater(occurrence["line"], 0)
+        self.assertTrue(all(
+            c.get("name", "").startswith("Illustrative")
+            for c in sample["components"] if c.get("cryptoProperties", {}).get("assetType") in
+            ("certificate", "protocol", "related-crypto-material")
+        ))
 
     def test_generated_html_matches_version_controlled_html(self):
         sample = json.loads((ROOT / "site" / "sample-cbom.json").read_text())

@@ -115,6 +115,21 @@ class TestRegistryAlignedCycloneDX17(unittest.TestCase):
         output["components"][0]["cryptoProperties"]["algorithmProperties"]["algorithmFamily"] = "RSA"
         self.assertFalse(self.validator.is_valid(output))
 
+    def test_published_synthetic_registry_fixture_validates(self):
+        demo = json.loads((Path(__file__).parent.parent / "site" / "registry-sample-1.7.json").read_text(encoding="utf-8"))
+        self.assertEqual(demo["specVersion"], "1.7")
+        self.assertEqual(len(demo["components"]), 7)
+        self.assert_cdx17_valid(demo)
+        by_ref = {c["bom-ref"]: c for c in demo["components"]}
+        self.assertEqual(
+            by_ref["crypto/algorithm/ml-kem-768"]["cryptoProperties"]["algorithmProperties"]["algorithmFamily"],
+            "ML-KEM",
+        )
+        self.assertNotIn(
+            "algorithmFamily",
+            by_ref["crypto/algorithm/rsa"]["cryptoProperties"]["algorithmProperties"],
+        )
+
     def test_cli_explicit_17_and_default_16(self):
         with tempfile.TemporaryDirectory() as directory:
             source = Path(directory) / "source.py"

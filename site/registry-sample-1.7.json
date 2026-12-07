@@ -1,0 +1,297 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:00000000-0000-4000-8000-000000000017",
+  "version": 1,
+  "metadata": {
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "cryptoscan-pqc-demo",
+          "version": "1.2.0"
+        }
+      ]
+    },
+    "component": {
+      "type": "application",
+      "name": "Synthetic CryptoScan PQC v1.7 Registry Example",
+      "bom-ref": "demo/sample-application"
+    }
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/rsa",
+      "name": "RSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 112
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptoscan:quantumStatus",
+          "value": "vulnerable"
+        },
+        {
+          "name": "cryptoscan:recommendation",
+          "value": "Review public-key uses for quantum migration; validate actual use before changing the design."
+        },
+        {
+          "name": "cryptoscan:replacement",
+          "value": "ML-KEM-768 / ML-DSA-65"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sample_vulnerable_app/auth.py",
+            "line": 2
+          },
+          {
+            "location": "sample_vulnerable_app/auth.py",
+            "line": 5
+          },
+          {
+            "location": "sample_vulnerable_app/tokens.js",
+            "line": 4
+          },
+          {
+            "location": "sample_vulnerable_app/tokens.js",
+            "line": 6
+          },
+          {
+            "location": "sample_vulnerable_app/LegacyCrypto.cs",
+            "line": 4
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ecc",
+      "name": "Elliptic-curve crypto",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke",
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 128
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptoscan:quantumStatus",
+          "value": "vulnerable"
+        },
+        {
+          "name": "cryptoscan:recommendation",
+          "value": "Investigate elliptic-curve operations and determine whether key exchange or signatures are used."
+        },
+        {
+          "name": "cryptoscan:replacement",
+          "value": "ML-KEM-768 / ML-DSA-65"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sample_vulnerable_app/auth.py",
+            "line": 2
+          },
+          {
+            "location": "sample_vulnerable_app/auth.py",
+            "line": 8
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/md5",
+      "name": "MD5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "nistQuantumSecurityLevel": 0,
+          "algorithmFamily": "MD5"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptoscan:quantumStatus",
+          "value": "broken_classical"
+        },
+        {
+          "name": "cryptoscan:recommendation",
+          "value": "Collision-broken for security-sensitive uses; replace after verifying purpose."
+        },
+        {
+          "name": "cryptoscan:replacement",
+          "value": "SHA-256"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sample_vulnerable_app/auth.py",
+            "line": 10
+          },
+          {
+            "location": "sample_vulnerable_app/LegacyCrypto.cs",
+            "line": 5
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/sha1",
+      "name": "SHA-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "hash",
+          "nistQuantumSecurityLevel": 0,
+          "algorithmFamily": "SHA-1"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptoscan:quantumStatus",
+          "value": "broken_classical"
+        },
+        {
+          "name": "cryptoscan:recommendation",
+          "value": "Collision-broken for security-sensitive uses; assess signatures and integrity checks."
+        },
+        {
+          "name": "cryptoscan:replacement",
+          "value": "SHA-256"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sample_vulnerable_app/tokens.js",
+            "line": 14
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/3des",
+      "name": "3DES",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 112,
+          "algorithmFamily": "3DES"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptoscan:quantumStatus",
+          "value": "broken_classical"
+        },
+        {
+          "name": "cryptoscan:recommendation",
+          "value": "Legacy block cipher; review and migrate to AES-256 when applicable."
+        },
+        {
+          "name": "cryptoscan:replacement",
+          "value": "AES-256"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sample_vulnerable_app/LegacyCrypto.cs",
+            "line": 6
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/aes-128",
+      "name": "AES-128",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "block-cipher",
+          "nistQuantumSecurityLevel": 0,
+          "classicalSecurityLevel": 128,
+          "algorithmFamily": "AES",
+          "parameterSetIdentifier": "128"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptoscan:quantumStatus",
+          "value": "review"
+        },
+        {
+          "name": "cryptoscan:recommendation",
+          "value": "Review key strength for long-term protection and consider AES-256."
+        },
+        {
+          "name": "cryptoscan:replacement",
+          "value": "AES-256"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sample_vulnerable_app/tokens.js",
+            "line": 11
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "crypto/algorithm/ml-kem-768",
+      "name": "ML-KEM-768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "nistQuantumSecurityLevel": 3,
+          "algorithmFamily": "ML-KEM",
+          "parameterSetIdentifier": "768"
+        }
+      },
+      "properties": [
+        {
+          "name": "cryptoscan:quantumStatus",
+          "value": "safe"
+        },
+        {
+          "name": "cryptoscan:recommendation",
+          "value": "NIST FIPS 203 category 3 key encapsulation; verify actual deployment and parameters."
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "sample_vulnerable_app/nextgen.go",
+            "line": 3
+          },
+          {
+            "location": "sample_vulnerable_app/nextgen.go",
+            "line": 7
+          }
+        ]
+      }
+    }
+  ]
+}

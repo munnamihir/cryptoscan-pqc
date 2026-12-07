@@ -98,6 +98,29 @@ jobs:
           assert json.loads(embedded) == cbom
           assert 'CryptoScan PQC — CBOM Intelligence' in html
           PY
+      - name: Exercise CycloneDX 1.7 registry-aligned Action output
+        uses: ./
+        with:
+          path: sample_vulnerable_app/auth.py
+          output: cbom-registry-1.7.json
+          artifact-name: cbom-registry-17
+          cyclonedx-version: "1.7"
+      - name: Verify registry-family output and offline dashboard
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          bom = json.loads(Path("cbom-registry-1.7.json").read_text())
+          assert bom["specVersion"] == "1.7"
+          components = {c["bom-ref"]: c for c in bom["components"]}
+          md5 = components["crypto/algorithm/md5"]["cryptoProperties"]["algorithmProperties"]
+          rsa = components["crypto/algorithm/rsa"]["cryptoProperties"]["algorithmProperties"]
+          assert md5["algorithmFamily"] == "MD5"
+          assert "algorithmFamily" not in rsa, "Do not invent RSAES/RSASSA variant"
+          html = Path("cryptoscan-dashboard.html").read_text()
+          marker = '<script id="bootstrap-data" type="application/json">'
+          assert json.loads(html.split(marker, 1)[1].split('</script>', 1)[0]) == bom
+          PY
       - name: Exercise failure-gated Action scan
         id: expected_failure
         uses: ./
@@ -171,6 +194,8 @@ jobs:
             names="$(gh api "repos/$REPO/actions/runs/$RUN_ID/artifacts" --jq '.artifacts[].name' || true)"
             if grep -qx 'cbom-success' <<< "$names" &&
                grep -qx 'cbom-success-dashboard' <<< "$names" &&
+               grep -qx 'cbom-registry-17' <<< "$names" &&
+               grep -qx 'cbom-registry-17-dashboard' <<< "$names" &&
                grep -qx 'cbom-failure' <<< "$names" &&
                grep -qx 'cbom-failure-dashboard' <<< "$names" &&
                grep -qx 'cbom-injection-test' <<< "$names" &&

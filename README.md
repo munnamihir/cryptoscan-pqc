@@ -138,6 +138,7 @@ The Action installs the **scanner bundled with the referenced Action commit/tag*
 | `fail-on-vulnerable` | `false` | Return a nonzero exit code for vulnerable/broken cryptography |
 | `version` | *(empty)* | Optional exact PyPI version instead of bundled source |
 | `dashboard` | `true` | Generate and upload offline HTML dashboard as `<artifact-name>-dashboard` |
+| `cyclonedx-version` | `1.6` | **On `main` only:** opt in to CycloneDX 1.7 registry-aligned CBOM output |
 | `dashboard-output` | `cryptoscan-dashboard.html` | HTML report output path |
 
 **Scope:** Cryptography discovery is heuristic. Findings require human review; matches in comments, configuration or dependencies do not prove exploitability. The CBOM artifact includes detected algorithm names and source file/line locations. See the [Marketplace release checklist](docs/MARKETPLACE_RELEASE.md).
@@ -152,6 +153,22 @@ The Action installs the **scanner bundled with the referenced Action commit/tag*
 | Post-quantum | ML-KEM (Kyber), ML-DSA (Dilithium), SLH-DSA, Falcon, HQC | **Quantum-safe** — migration targets |
 
 Detectors cover Python, JavaScript/TypeScript, Java, Go, C/C++/OpenSSL, .NET/C#, and PEM/TLS config. Detection is rule-based and extensible — add a `Rule` in `detectors.py`, not code.
+
+## Registry-aligned CycloneDX 1.7 CBOMs (opt-in on `main`)
+
+Following feedback from CycloneDX contributors, CryptoScan now supports **opt-in CycloneDX 1.7 output** with registry-aligned names, the `algorithmFamily` enumeration, and a parameter-set identifier *only when the detection establishes it*.
+
+```bash
+# New: emit CycloneDX 1.7 with registry families
+pqscan scan ./my-project --cyclonedx-version 1.7 -o cbom-1.7.json
+
+# Existing integrations keep their historical 1.6 output by default
+pqscan scan ./my-project -o cbom-1.6.json
+```
+
+For a checkout of `main`, you can also set the GitHub Action input `cyclonedx-version: "1.7"`. The **published v1.2.0 Action and PyPI 0.1.2 remain unchanged**; the option above is part of the code on `main`, **not an announced v1.3.0 or new PyPI release**.
+
+The mapping follows the official [CycloneDX Cryptography Registry](https://cyclonedx.org/registry/cryptography/) and is verified against the **tagged 1.7** schema. Generic **RSA** matches do *not* prove whether RSAES or RSASSA is in use and receive **no invented family**. Generic AES, ML-KEM and ML-DSA references do not receive an invented key size, mode or variant; where the source lacks sufficient detail, a family is left unset. A family is not proof of correct or active runtime use. See [Registry mapping notes](docs/CRYPTOGRAPHY_REGISTRY.md).
 
 ## Why CycloneDX
 

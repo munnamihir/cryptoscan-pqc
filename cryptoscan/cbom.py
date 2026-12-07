@@ -1,4 +1,4 @@
-"""Build a CycloneDX 1.6 Cryptographic Bill of Materials (CBOM)."""
+"""Build a CycloneDX 1.6 or 1.7 Cryptographic Bill of Materials (CBOM)."""
 
 import datetime
 import uuid
@@ -6,18 +6,30 @@ from typing import List
 
 from . import __version__
 from .knowledge import lookup
+from .registry import registry_name
 from .scanner import Finding
 
-SPEC_VERSION = "1.6"
+SPEC_VERSION = "1.6"  # backward-compatible default
+SUPPORTED_SPEC_VERSIONS = ("1.6", "1.7")
 TOOL_NAME = "cryptoscan-pqc"
 
 
-def _component(finding: Finding) -> dict:
+def _component(finding: Finding, spec_version: str = SPEC_VERSION) -> dict:
     algo = lookup(finding.algo_key)
     algo_props = {"primitive": algo.primitive if algo else "unknown"}
     if algo and algo.classical_bits is not None:
         algo_props["classicalSecurityLevel"] = algo.classical_bits
     algo_props["nistQuantumSecurityLevel"] = algo.nist_quantum_level if algo else 0
+    display_name = algo.name if algo else finding.algo_key
+    if spec_version == "1.7":
+        designation = registry_name(finding.algo_key)
+        if designation:
+            display_name = designation.name
+            if designation.family:
+                algo_props["algorithmFamily"] = designation.family
+            if designation.parameter_set_identifier is not None:
+                algo_props["parameterSetIdentifier"] = designation.parameter_set_identifier
+
     crypto_props = {"assetType": "algorithm", "algorithmProperties": algo_props}
     if algo and algo.oid:
         crypto_props["oid"] = algo.oid
@@ -31,17 +43,20 @@ def _component(finding: Finding) -> dict:
     return {
         "type": "cryptographic-asset",
         "bom-ref": f"crypto/algorithm/{finding.algo_key}",
-        "name": algo.name if algo else finding.algo_key,
+        "name": display_name,
         "cryptoProperties": crypto_props,
         "properties": props,
         "evidence": {"occurrences": occurrences},
     }
 
 
-def build(findings: List[Finding], target_name: str) -> dict:
+def build(findings: List[Finding], target_name: str,
+          spec_version: str = SPEC_VERSION) -> dict:
+    if spec_version not in SUPPORTED_SPEC_VERSIONS:
+        raise ValueError("Unsupported CycloneDX version: " + str(spec_version))
     return {
         "bomFormat": "CycloneDX",
-        "specVersion": SPEC_VERSION,
+        "specVersion": spec_version,
         "serialNumber": f"urn:uuid:{uuid.uuid4()}",
         "version": 1,
         "metadata": {
@@ -51,5 +66,5 @@ def build(findings: List[Finding], target_name: str) -> dict:
             ]},
             "component": {"type": "application", "name": target_name},
         },
-        "components": [_component(f) for f in findings],
+        "components": [_component(f, spec_version=spec_version) for f in findings],
     }

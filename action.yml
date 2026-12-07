@@ -1,5 +1,5 @@
 name: "cryptoscan-pqc"
-description: "Scan code for quantum-vulnerable cryptography and generate a CycloneDX 1.6 CBOM"
+description: "Scan code for quantum-vulnerable cryptography and generate a CycloneDX 1.6 or 1.7 CBOM"
 author: "Mihir Bommisetty"
 branding:
   icon: shield
@@ -26,6 +26,10 @@ inputs:
     description: "Optional exact PyPI package version; when empty, install scanner bundled with this Action"
     required: false
     default: ""
+  cyclonedx-version:
+    description: "CBOM format: 1.6 (default) or 1.7 (registry-aligned algorithm families)"
+    required: false
+    default: "1.6"
   dashboard:
     description: "Generate and upload a self-contained interactive HTML report alongside the CBOM"
     required: false
@@ -60,9 +64,15 @@ runs:
         INPUT_PATH: ${{ inputs.path }}
         INPUT_OUTPUT: ${{ inputs.output }}
         INPUT_FAIL_ON_VULNERABLE: ${{ inputs.fail-on-vulnerable }}
+        INPUT_CYCLONEDX_VERSION: ${{ inputs.cyclonedx-version }}
       run: |
         set -euo pipefail
         args=(scan "$INPUT_PATH" -o "$INPUT_OUTPUT")
+        # Skip the new flag for the default so older pinned PyPI packages
+        # remain compatible with the published Action input contract.
+        if [[ "$INPUT_CYCLONEDX_VERSION" != "1.6" ]]; then
+          args+=(--cyclonedx-version "$INPUT_CYCLONEDX_VERSION")
+        fi
         if [[ "$INPUT_FAIL_ON_VULNERABLE" == "true" ]]; then
           args+=(--fail-on-vulnerable)
         fi

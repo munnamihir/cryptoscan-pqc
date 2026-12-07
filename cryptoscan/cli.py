@@ -20,7 +20,7 @@ def _run_scan(args) -> int:
 
     findings = scanner.scan(args.path)
     target = os.path.basename(os.path.abspath(args.path.rstrip("/"))) or args.path
-    bom = cbom.build(findings, target)
+    bom = cbom.build(findings, target, spec_version=args.cyclonedx_version)
 
     if args.output:
         with open(args.output, "w", encoding="utf-8") as fh:
@@ -52,6 +52,9 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("scan", help="scan a file or directory")
     s.add_argument("path", help="file or directory to scan")
     s.add_argument("-o", "--output", help="write CycloneDX CBOM JSON to this file")
+    s.add_argument("--cyclonedx-version", "--spec-version", dest="cyclonedx_version",
+                   choices=["1.6", "1.7"], default="1.6",
+                   help="CycloneDX CBOM specification version (default: 1.6; 1.7 includes registry algorithm families)")
     s.add_argument("-f", "--format", choices=["terminal", "md", "json"],
                    default="terminal", help="report written to stdout")
     s.add_argument("--no-color", action="store_true", help="disable ANSI colors")

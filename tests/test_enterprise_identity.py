@@ -248,7 +248,8 @@ class EnterpriseIdentityTests(unittest.TestCase):
     def test_same_oidc_subject_cannot_approve_own_review_with_two_keys(self):
         # Distinct signing keys and principal IDs are insufficient if the
         # same IdP subject holds both roles.
-        self.registrations[1]["subject"] = self.registrations[0]["subject"]
+        by_id = {row["principalId"]: row for row in self.registrations}
+        by_id["reviewer-1"]["subject"] = by_id["approver-1"]["subject"]
         self.save_trust()
         self.generate_tokens()
         with self.assertRaisesRegex(ValueError, "Same OIDC subject"):

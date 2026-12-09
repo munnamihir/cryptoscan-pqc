@@ -46,7 +46,13 @@ def _run_assessment(args) -> int:
     try:
         document = readiness.assess(
             args.path, max_file_bytes=args.max_file_bytes,
-            policy_path=args.policy, evidence_path=args.evidence)
+            policy_path=args.policy, evidence_path=args.evidence,
+            trust_roster_path=args.trust_roster,
+            trust_roster_sha256=args.trust_roster_sha256,
+            signed_reviews_path=args.signed_reviews,
+            evidence_root=args.evidence_root,
+            audit_chain_path=args.audit_chain,
+            expected_audit_head=args.expected_audit_head)
     except (ValueError, OSError) as exc:
         print(f"error: cannot assess target: {exc}", file=sys.stderr)
         return EXIT_ERROR
@@ -91,6 +97,12 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("-o", "--output", help="write JSON report to a local file")
     a.add_argument("--policy", help="local versioned governance policy JSON (advisory, never authorizes migration)")
     a.add_argument("--evidence", help="local evidence-reference manifest JSON (requires --policy)")
+    a.add_argument("--trust-roster", help="independently controlled trusted Ed25519 reviewer roster")
+    a.add_argument("--trust-roster-sha256", help="roster digest copied from an independent trusted source")
+    a.add_argument("--signed-reviews", help="local Ed25519 signed review/attestation manifest")
+    a.add_argument("--evidence-root", help="directory holding local evidence documents for SHA-256 checks")
+    a.add_argument("--audit-chain", help="optional review audit hash chain (read-only)")
+    a.add_argument("--expected-audit-head", help="head SHA-256 kept independently to detect rollback")
     a.add_argument("--max-file-bytes", type=int, default=2 * 1024 * 1024,
                    help="per-file scan limit, 1 to 104857600 bytes (default: 2097152)")
     a.set_defaults(func=_run_assessment)

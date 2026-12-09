@@ -102,7 +102,10 @@ def _review_actions(algo_key, status):
 
 
 def assess(target: str, max_file_bytes: int = 2 * 1024 * 1024,
-           policy_path=None, evidence_path=None):
+           policy_path=None, evidence_path=None,
+           trust_roster_path=None, trust_roster_sha256=None,
+           signed_reviews_path=None, evidence_root=None,
+           audit_chain_path=None, expected_audit_head=None):
     """Generate a report with all migration-authorization gates blocked.
 
     The current product has no verification, customer-policy approval,
@@ -111,6 +114,11 @@ def assess(target: str, max_file_bytes: int = 2 * 1024 * 1024,
     """
     if evidence_path and not policy_path:
         raise ValueError("An evidence manifest requires --policy")
+    assurance_requested = any([trust_roster_path, trust_roster_sha256, signed_reviews_path,
+                               evidence_root, audit_chain_path, expected_audit_head])
+    if assurance_requested and not all([policy_path, evidence_path, trust_roster_path,
+                                        trust_roster_sha256, signed_reviews_path, evidence_root]):
+        raise ValueError("Signed assurance requires a policy, evidence manifest, trust roster and SHA, signed reviews, and evidence root")
     findings, coverage = scan_with_coverage(target, max_file_bytes=max_file_bytes)
     records = []
     all_contexts = Counter()
@@ -212,4 +220,10 @@ def assess(target: str, max_file_bytes: int = 2 * 1024 * 1024,
         from .governance import evaluate
         assessment["governance"] = evaluate(policy_path, evidence_path, assessment)
         assessment["schemaVersion"] = "1.1.0"
+    if assurance_requested:
+        from .assurance import verify
+        assessment["assurance"] = verify(
+            policy_path, evidence_path, trust_roster_path, trust_roster_sha256,
+            signed_reviews_path, evidence_root, audit_chain_path, expected_audit_head)
+        assessment["schemaVersion"] = "1.2.0"
     return assessment

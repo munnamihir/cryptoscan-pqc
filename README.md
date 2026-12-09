@@ -154,6 +154,20 @@ The Action installs the **scanner bundled with the referenced Action commit/tag*
 
 Detectors cover Python, JavaScript/TypeScript, Java, Go, C/C++/OpenSSL, .NET/C#, and PEM/TLS config. Detection is rule-based and extensible — add a `Rule` in `detectors.py`, not code.
 
+## Enterprise readiness assessment — read-only preview
+
+CryptoScan can now generate a **fail-closed cryptographic readiness assessment** that reports scan coverage gaps, distinguishes reference evidence from confirmed usage, and lists human-verification gates before migration. It performs **no data migration, key rotation, encryption changes, or production actions**.
+
+```bash
+python -m cryptoscan assess ./my-project -o readiness-assessment.json
+```
+
+Every assessment returns `migrationAuthorization.status="blocked"` until future independently verified workflows exist. The report references NIST IR 8547, CSWP 39upd1, and FIPS 203/204/205 as **contextual technical guidance**, not a NIST certification or automated compliance determination.
+
+[Assessment limitations, controls, and report format](docs/ENTERPRISE_READINESS.md) · [JSON Schema](docs/schemas/readiness-assessment-v1.schema.json)
+
+**Release notice:** This feature is on `main`; published `@v1.2.0` Action and PyPI `0.1.2` are unchanged.
+
 ## Registry-aligned CycloneDX 1.7 CBOMs (opt-in on `main`)
 
 Following feedback from CycloneDX contributors, CryptoScan now supports **opt-in CycloneDX 1.7 output** with registry-aligned names, the `algorithmFamily` enumeration, and a parameter-set identifier *only when the detection establishes it*.

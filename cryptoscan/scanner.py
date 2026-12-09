@@ -75,3 +75,113 @@ def scan(target: str) -> List[Finding]:
         return (-severity, algo.name if algo else finding.algo_key)
 
     return sorted(findings.values(), key=sort_key)
+
+
+# Read-only scanner mode for coverage-aware readiness assessments. This does
+# NOT change the historical scan() results or the published Action contract.
+# Relative file paths can contain sensitive information; handle reports as
+# potentially confidential.
+
+def scan_with_coverage(target: str, max_file_bytes: int = 2 * 1024 * 1024):
+    """Return (findings, coverage); fail closed on excluded/unreadable files.
+
+    Coverage measures the reachable requested directory only. It cannot attest
+    to runtime processes, upstream dependencies, secrets in external stores,
+    network endpoints, or cryptographic hardware. Exclusions are explicit.
+    """
+    if max_file_bytes < 1 or max_file_bytes > 100 * 1024 * 1024:
+        raise ValueError("max_file_bytes must be between 1 and 104857600")
+    root = os.path.abspath(target)
+    if not os.path.isfile(root) and not os.path.isdir(root):
+        raise ValueError("assessment target must be an existing regular file or directory")
+    if os.path.islink(root):
+        raise ValueError("symlink assessment targets are not permitted")
+
+    coverage = {
+        "targetKind": "file" if os.path.isfile(root) else "directory",
+        "discoveredFiles": 0,
+        "scannedFiles": 0,
+        "skippedFiles": 0,
+        "excludedDirectories": 0,
+        "skipReasons": {},
+        "examples": [],
+        "examplesTruncated": False,
+        "maxFileBytes": max_file_bytes,
+        "scopeCoverage": "incomplete",
+    }
+    found = {}
+
+    def excluded(path, reason, directory=False):
+        if directory:
+            coverage["excludedDirectories"] += 1
+        else:
+            coverage["skippedFiles"] += 1
+        coverage["skipReasons"][reason] = coverage["skipReasons"].get(reason, 0) + 1
+        if len(coverage["examples"]) < 100:
+            coverage["examples"].append({"path": path, "reason": reason})
+        else:
+            coverage["examplesTruncated"] = True
+
+    def files_to_inspect():
+        if os.path.isfile(root):
+            yield root, os.path.dirname(root)
+            return
+        for folder, dirs, files in os.walk(root, topdown=True, followlinks=False):
+            for directory in sorted(list(dirs)):
+                full = os.path.join(folder, directory)
+                relative = os.path.relpath(full, root)
+                if os.path.islink(full):
+                    dirs.remove(directory)
+                    excluded(relative, "symlink-directory", directory=True)
+                elif directory in detectors.SKIP_DIRS:
+                    dirs.remove(directory)
+                    excluded(relative, "policy-excluded-directory", directory=True)
+            dirs.sort()
+            for name in sorted(files):
+                yield os.path.join(folder, name), root
+
+    for path, scan_root in files_to_inspect():
+        coverage["discoveredFiles"] += 1
+        relpath = os.path.relpath(path, scan_root)
+        if os.path.islink(path):
+            excluded(relpath, "symlink-file")
+            continue
+        try:
+            if not os.path.isfile(path):
+                excluded(relpath, "non-regular-file")
+                continue
+            if not _is_text_file(path):
+                excluded(relpath, "unsupported-file-type")
+                continue
+            if os.stat(path).st_size > max_file_bytes:
+                excluded(relpath, "file-size-limit")
+                continue
+
+            # Stage all file matches before marking a file as successfully scanned.
+            # A decoding/I/O failure must not leave partial findings in the report.
+            staged = {}
+            with open(path, "r", encoding="utf-8", errors="strict") as handle:
+                for lineno, line in enumerate(handle, 1):
+                    matched = {rule.algo for rule, rx in detectors.COMPILED if rx.search(line)}
+                    for key in _collapse(matched):
+                        staged.setdefault(key, []).append(
+                            Occurrence(relpath, lineno, line.strip()[:160])
+                        )
+            coverage["scannedFiles"] += 1
+            for key, occurrences in staged.items():
+                found.setdefault(key, Finding(key)).occurrences.extend(occurrences)
+        except (OSError, UnicodeError, ValueError):
+            excluded(relpath, "read-or-decode-error")
+
+    # A successful scan of reachable files is not a complete application
+    # inventory. We only state whether the *requested traversal* had gaps.
+    if (coverage["scannedFiles"] > 0 and coverage["skippedFiles"] == 0
+            and coverage["excludedDirectories"] == 0):
+        coverage["scopeCoverage"] = "no-local-gaps-observed"
+
+    def sort_key(finding):
+        algo = lookup(finding.algo_key)
+        severity = SEVERITY.get(algo.quantum_status, 0) if algo else 0
+        return (-severity, algo.name if algo else finding.algo_key)
+
+    return sorted(found.values(), key=sort_key), coverage

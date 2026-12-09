@@ -26,6 +26,21 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Self-scan (smoke test)
         run: python -m cryptoscan scan sample_vulnerable_app --no-color
+      - name: Generate and validate fail-closed readiness assessment
+        run: |
+          python -m cryptoscan assess sample_vulnerable_app -o readiness-assessment.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft7Validator
+          report = json.loads(Path("readiness-assessment.json").read_text())
+          schema = json.loads(Path("docs/schemas/readiness-assessment-v1.schema.json").read_text())
+          Draft7Validator(schema).validate(report)
+          assert report["summary"]["migrationReady"] is False
+          assert report["migrationAuthorization"]["status"] == "blocked"
+          assert report["summary"]["automatedProductionChangesAllowed"] is False
+          assert report["coverage"]["scannedFiles"] > 0
+          PY
       - name: Check public demo snapshot is current
         run: python scripts/build_public_demo.py --check
 

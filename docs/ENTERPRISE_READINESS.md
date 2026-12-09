@@ -71,3 +71,27 @@ Before production use, add explicit per-application ownership/approval evidence,
 - Never upload customers' reports to public issue trackers or the public demo.
 
 See [SECURITY.md](../SECURITY.md) for vulnerability reporting.
+
+
+## Versioned governance policy and evidence indexing (P1, advisory)
+
+This optional extension accepts **organization-authored JSON**, records policy identity/revision and SHA-256 content digests, and produces explainable rule evaluations. It **never turns externally supplied claims into verified facts**, even when they are labeled `change-approval` or include a reviewer identity.
+
+```bash
+python -m cryptoscan assess sample_vulnerable_app \
+  --policy examples/enterprise-policy.json \
+  --evidence examples/enterprise-evidence.json \
+  -o readiness-governed.json
+```
+
+The governed report uses `schemaVersion: 1.1.0`, validated with [readiness-assessment-v1.1.schema.json](schemas/readiness-assessment-v1.1.schema.json). With no `--policy`, the original v1.0.0 report remains unchanged. Inputs are described by [enterprise-policy-v1.schema.json](schemas/enterprise-policy-v1.schema.json) and [enterprise-evidence-v1.schema.json](schemas/enterprise-evidence-v1.schema.json).
+
+**Governance rules:** System ownership, data criticality, local scan coverage, and mandatory evidence types for runtime usage, dependencies, recovery rehearsal, and change approval. Organizations can add allowlisted requirements for crypto-module attestations, key custody, third-party review, or partner interoperability. The mandatory controls cannot be disabled through the file. Additional controls are *additive only*.
+
+**Evidence files are indices, not evidence verification.** Each entry provides a small ID, a kind, an external tracking reference, and a submitter ID. CryptoScan **never reads the referenced documents**, verifies their authenticity, checks electronic signatures, or connects to a change-management system. The output intentionally excludes detailed notes and attachments; even provided entries remain `documented-unverified`.
+
+**Exceptions:** Optional, dated policy exception records include a requirement, reason category and tracking reference. They are shown as `pending-independent-review` or `expired`. An exception **never bypasses a safety gate** or authorizes production changes. Missing controls remain missing.
+
+**Safety:** Input files must be regular local files (no symlinks), strict JSON with unique keys and constrained identifiers, no more than 256 KiB each. Extra keys, unknown policy versions, unsupported evidence types and invalid dates are rejected. Private identifiers/paths/digests may be sensitive. Store the files and outputs in controlled locations; do not upload customer governance files to the public demo.
+
+**Operational boundary:** No production credential, key, customer plaintext, deployment, migration or re-encryption is requested or modified. This is a **pre-migration review aid**, not an approved authorization service or attestation against NIST or industry standards. Independent control verification, signed records, RBAC, separation of duties and immutable audit logging are future requirements.

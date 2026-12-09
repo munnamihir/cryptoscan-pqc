@@ -1,0 +1,16 @@
+{
+  "format": "cryptoscan-governance-policy",
+  "schemaVersion": "1.0.0",
+  "id": "example/readiness",
+  "revision": "1.0.0",
+  "system": {
+    "id": "demo-application",
+    "ownerId": "example-security-team",
+    "environment": "development",
+    "dataCriticality": "unknown"
+  },
+  "additionalRequiredEvidence": [
+    "partner-interop-test"
+  ],
+  "exceptions": []
+}

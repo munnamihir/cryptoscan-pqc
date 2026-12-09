@@ -101,13 +101,16 @@ def _review_actions(algo_key, status):
     return actions
 
 
-def assess(target: str, max_file_bytes: int = 2 * 1024 * 1024):
+def assess(target: str, max_file_bytes: int = 2 * 1024 * 1024,
+           policy_path=None, evidence_path=None):
     """Generate a report with all migration-authorization gates blocked.
 
     The current product has no verification, customer-policy approval,
     interoperability testing, key management or rollback execution controls.
     Therefore the assessment must NEVER mark a target migration-ready.
     """
+    if evidence_path and not policy_path:
+        raise ValueError("An evidence manifest requires --policy")
     findings, coverage = scan_with_coverage(target, max_file_bytes=max_file_bytes)
     records = []
     all_contexts = Counter()
@@ -168,7 +171,7 @@ def assess(target: str, max_file_bytes: int = 2 * 1024 * 1024):
             "reason": "No customer-owned human authorization or approved production change window.",
         },
     ]
-    return {
+    assessment = {
         "format": "cryptoscan-readiness-assessment",
         "schemaVersion": REPORT_VERSION,
         "createdAt": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
@@ -204,4 +207,9 @@ def assess(target: str, max_file_bytes: int = 2 * 1024 * 1024):
             "gates": gates,
         },
         "findings": records,
-    }
+     }
+    if policy_path:
+        from .governance import evaluate
+        assessment["governance"] = evaluate(policy_path, evidence_path, assessment)
+        assessment["schemaVersion"] = "1.1.0"
+    return assessment

@@ -44,7 +44,9 @@ def _run_scan(args) -> int:
 
 def _run_assessment(args) -> int:
     try:
-        document = readiness.assess(args.path, max_file_bytes=args.max_file_bytes)
+        document = readiness.assess(
+            args.path, max_file_bytes=args.max_file_bytes,
+            policy_path=args.policy, evidence_path=args.evidence)
     except (ValueError, OSError) as exc:
         print(f"error: cannot assess target: {exc}", file=sys.stderr)
         return EXIT_ERROR
@@ -87,6 +89,8 @@ def build_parser() -> argparse.ArgumentParser:
         "assess", help="read-only enterprise migration readiness assessment (JSON)")
     a.add_argument("path", help="local source file or directory to assess")
     a.add_argument("-o", "--output", help="write JSON report to a local file")
+    a.add_argument("--policy", help="local versioned governance policy JSON (advisory, never authorizes migration)")
+    a.add_argument("--evidence", help="local evidence-reference manifest JSON (requires --policy)")
     a.add_argument("--max-file-bytes", type=int, default=2 * 1024 * 1024,
                    help="per-file scan limit, 1 to 104857600 bytes (default: 2097152)")
     a.set_defaults(func=_run_assessment)

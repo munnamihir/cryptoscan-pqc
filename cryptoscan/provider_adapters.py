@@ -85,7 +85,7 @@ def verify_exported_oidc_jwks(oidc_trust_path, oidc_trust_sha256, jwks_path):
         if key.get("use", "sig") != "sig":
             raise ValueError("OIDC JWK must be for signatures")
         ops = key.get("key_ops", ["verify"])
-        if not isinstance(ops, list) or set(ops) != {"verify"} or len(ops) != 1:
+        if not isinstance(ops, list) or ops != ["verify"]:
             raise ValueError("OIDC public JWK key_ops must be verify only")
         if key.get("alg", alg) not in ("EdDSA", "RS256"):
             raise ValueError("Unsupported JWK signing algorithm")
@@ -175,6 +175,8 @@ def verify_aws_kms_managed_key(
     except Exception as exc:
         # Do not include AWS error strings: they may contain account data.
         raise ValueError("AWS KMS metadata lookup failed: " + exc.__class__.__name__) from exc
+    if not isinstance(metadata, dict) or not isinstance(public, dict):
+        raise ValueError("AWS KMS response metadata is invalid")
     if (metadata.get("Arn") != key_arn
             or metadata.get("KeyState") != "Enabled"
             or metadata.get("KeyUsage") != "SIGN_VERIFY"
@@ -248,11 +250,14 @@ def live_aws_kms_preflight(*, key_arn, region, roster_path, roster_sha256,
         from botocore.config import Config
     except ImportError as exc:
         raise ValueError("Install AWS integration: pip install -e '.[aws]'") from exc
-    client = boto3.client(
-        "kms", region_name=region,
-        config=Config(connect_timeout=3, read_timeout=5,
-                      retries={"total_max_attempts": 1})
-    )
+    try:
+        client = boto3.client(
+            "kms", region_name=region,
+            config=Config(connect_timeout=3, read_timeout=5,
+                          retries={"total_max_attempts": 1})
+        )
+    except Exception as exc:
+        raise ValueError("Cannot initialize AWS KMS client: " + exc.__class__.__name__) from exc
     return verify_aws_kms_managed_key(
         client, key_arn=key_arn, region=region, roster_path=roster_path,
         roster_sha256=roster_sha256, principal_id=principal_id,

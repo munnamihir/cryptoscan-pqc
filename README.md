@@ -209,6 +209,14 @@ This does **not** provision an organization's SSO, sign through a real HSM/KMS, 
 
 [Protocol and trust requirements](docs/ENTERPRISE_IDENTITY.md) · [Assessment 1.3 schema](docs/schemas/readiness-assessment-v1.3.schema.json)
 
+### Customer-controlled IdP / AWS KMS preflight (staging integration)
+
+CryptoScan can now compare an **administrator-exported public OIDC JWKS snapshot** to a separately pinned issuer key, and optionally check an **AWS KMS Ed25519 signing key** using explicit live, read-only DescribeKey/GetPublicKey calls. A distinct opt-in synthetic signing probe can check a random challenge (without creating any production approval).
+
+No external services are contacted by default; the AWS KMS adapter uses the customer's own AWS SDK credentials **only if explicitly enabled**. Passing this check is not SSO login, approval authority, independent key custody assurance, migration authorization, or evidence of customer data safety.
+
+[Staging preflight guide and live-tenant acceptance checklist](docs/PROVIDER_PREFLIGHT.md)
+
 ## Registry-aligned CycloneDX 1.7 CBOMs (opt-in on `main`)
 
 Following feedback from CycloneDX contributors, CryptoScan now supports **opt-in CycloneDX 1.7 output** with registry-aligned names, the `algorithmFamily` enumeration, and a parameter-set identifier *only when the detection establishes it*.

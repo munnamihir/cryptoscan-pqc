@@ -85,6 +85,8 @@ jobs:
           PY
       - name: Verify enterprise reviewer identity and key lifecycle
         run: python -m unittest discover -s tests -p 'test_enterprise_identity.py' -v
+      - name: Validate exported JWKS and mock KMS provider adapters (no live calls)
+        run: python -m unittest discover -s tests -p 'test_provider_preflight.py' -v
       - name: Check public demo snapshot is current
         run: python scripts/build_public_demo.py --check
 

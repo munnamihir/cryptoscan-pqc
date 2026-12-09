@@ -152,7 +152,9 @@ def _load_idp(path, trusted_sha, issuer, audience):
     # Only accept trusted PEM SubjectPublicKeyInfo, never execute or fetch URLs.
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric import rsa
-    key_text = _field(doc["publicKey"], "OIDC RSA public key")
+    key_text = doc["publicKey"]
+    if not isinstance(key_text, str) or not key_text.startswith("-----BEGIN PUBLIC KEY-----") or len(key_text) > 4096:
+        raise ValueError("OIDC RSA public key must be a bounded PEM SubjectPublicKeyInfo")
     try:
         key = serialization.load_pem_public_key(key_text.encode("ascii"))
     except (ValueError, UnicodeError) as exc:

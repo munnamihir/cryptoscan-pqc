@@ -52,7 +52,15 @@ def _run_assessment(args) -> int:
             signed_reviews_path=args.signed_reviews,
             evidence_root=args.evidence_root,
             audit_chain_path=args.audit_chain,
-            expected_audit_head=args.expected_audit_head)
+            expected_audit_head=args.expected_audit_head,
+            identity_registry_path=args.identity_registry,
+            identity_registry_sha256=args.identity_registry_sha256,
+            oidc_trust_path=args.oidc_trust,
+            oidc_trust_sha256=args.oidc_trust_sha256,
+            id_tokens_path=args.oidc_tokens,
+            witness_roster_path=args.witness_trust,
+            witness_roster_sha256=args.witness_trust_sha256,
+            witness_receipt_path=args.witness_receipt)
     except (ValueError, OSError) as exc:
         print(f"error: cannot assess target: {exc}", file=sys.stderr)
         return EXIT_ERROR
@@ -142,6 +150,14 @@ def build_parser() -> argparse.ArgumentParser:
     a.add_argument("--evidence-root", help="directory holding local evidence documents for SHA-256 checks")
     a.add_argument("--audit-chain", help="optional review audit hash chain (read-only)")
     a.add_argument("--expected-audit-head", help="head SHA-256 kept independently to detect rollback")
+    a.add_argument("--identity-registry", help="independently pinned reviewer OIDC subject and public-key lifecycle registry")
+    a.add_argument("--identity-registry-sha256", help="trusted SHA-256 of identity registry bytes")
+    a.add_argument("--oidc-trust", help="pinned issuer public-key trust JSON (offline EdDSA or RS256)")
+    a.add_argument("--oidc-trust-sha256", help="trusted SHA-256 of OIDC issuer trust bytes")
+    a.add_argument("--oidc-tokens", help="short-lived OIDC ID token assertions bound to signed review manifest")
+    a.add_argument("--witness-trust", help="independently pinned audit witness public-key trust JSON")
+    a.add_argument("--witness-trust-sha256", help="trusted SHA-256 of audit witness trust bytes")
+    a.add_argument("--witness-receipt", help="Ed25519-signed external audit witness receipt JSON")
     a.add_argument("--max-file-bytes", type=int, default=2 * 1024 * 1024,
                    help="per-file scan limit, 1 to 104857600 bytes (default: 2097152)")
     a.set_defaults(func=_run_assessment)

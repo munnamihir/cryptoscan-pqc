@@ -105,7 +105,11 @@ def assess(target: str, max_file_bytes: int = 2 * 1024 * 1024,
            policy_path=None, evidence_path=None,
            trust_roster_path=None, trust_roster_sha256=None,
            signed_reviews_path=None, evidence_root=None,
-           audit_chain_path=None, expected_audit_head=None):
+           audit_chain_path=None, expected_audit_head=None,
+           identity_registry_path=None, identity_registry_sha256=None,
+           oidc_trust_path=None, oidc_trust_sha256=None, id_tokens_path=None,
+           witness_roster_path=None, witness_roster_sha256=None,
+           witness_receipt_path=None):
     """Generate a report with all migration-authorization gates blocked.
 
     The current product has no verification, customer-policy approval,
@@ -114,6 +118,19 @@ def assess(target: str, max_file_bytes: int = 2 * 1024 * 1024,
     """
     if evidence_path and not policy_path:
         raise ValueError("An evidence manifest requires --policy")
+    enterprise_requested = any([
+        identity_registry_path, identity_registry_sha256,
+        oidc_trust_path, oidc_trust_sha256, id_tokens_path,
+        witness_roster_path, witness_roster_sha256, witness_receipt_path,
+    ])
+    if enterprise_requested and not all([
+        policy_path, evidence_path, trust_roster_path, trust_roster_sha256,
+        signed_reviews_path, evidence_root, audit_chain_path,
+        expected_audit_head, identity_registry_path, identity_registry_sha256,
+        oidc_trust_path, oidc_trust_sha256, id_tokens_path,
+        witness_roster_path, witness_roster_sha256, witness_receipt_path,
+    ]):
+        raise ValueError("Enterprise trust requires all pinned identity, OIDC, review and audit-witness inputs")
     assurance_requested = any([trust_roster_path, trust_roster_sha256, signed_reviews_path,
                                evidence_root, audit_chain_path, expected_audit_head])
     if assurance_requested and not all([policy_path, evidence_path, trust_roster_path,
@@ -226,4 +243,20 @@ def assess(target: str, max_file_bytes: int = 2 * 1024 * 1024,
             policy_path, evidence_path, trust_roster_path, trust_roster_sha256,
             signed_reviews_path, evidence_root, audit_chain_path, expected_audit_head)
         assessment["schemaVersion"] = "1.2.0"
+    if enterprise_requested:
+        from .enterprise_trust import verify_identity_and_witness
+        assessment["enterpriseTrust"] = verify_identity_and_witness(
+            policy_path=policy_path, evidence_path=evidence_path,
+            trust_roster_path=trust_roster_path,
+            trust_roster_sha256=trust_roster_sha256,
+            signed_reviews_path=signed_reviews_path, evidence_root=evidence_root,
+            audit_chain_path=audit_chain_path, expected_audit_head=expected_audit_head,
+            identity_registry_path=identity_registry_path,
+            identity_registry_sha256=identity_registry_sha256,
+            oidc_trust_path=oidc_trust_path, oidc_trust_sha256=oidc_trust_sha256,
+            id_tokens_path=id_tokens_path, witness_roster_path=witness_roster_path,
+            witness_roster_sha256=witness_roster_sha256,
+            witness_receipt_path=witness_receipt_path,
+        )
+        assessment["schemaVersion"] = "1.3.0"
     return assessment

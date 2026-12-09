@@ -60,6 +60,9 @@ jobs:
           assert result["migrationAuthorization"]["status"] == "blocked"
           assert result["summary"]["automatedProductionChangesAllowed"] is False
           PY
+      - name: Confirm signed-review and audit schema tests are included
+        run: |
+          python -m unittest discover -s tests -p 'test_assurance.py' -v
       - name: Check public demo snapshot is current
         run: python scripts/build_public_demo.py --check
 

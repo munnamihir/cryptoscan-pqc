@@ -184,7 +184,8 @@ def _verify_id_token(encoded, kid, alg, idp_key, issuer, audience, subject,
             from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
             Ed25519PublicKey.from_public_bytes(idp_key).verify(signature, msg)
         else:
-            from cryptography.hazmat.primitives import hashes, padding
+            from cryptography.hazmat.primitives import hashes
+            from cryptography.hazmat.primitives.asymmetric import padding
             idp_key.verify(signature, msg, padding.PKCS1v15(), hashes.SHA256())
     except (InvalidSignature, ValueError) as exc:
         raise ValueError("OIDC ID token signature invalid") from exc

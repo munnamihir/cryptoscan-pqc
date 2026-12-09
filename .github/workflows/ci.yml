@@ -63,6 +63,26 @@ jobs:
       - name: Confirm signed-review and audit schema tests are included
         run: |
           python -m unittest discover -s tests -p 'test_assurance.py' -v
+      - name: Controlled enterprise assurance pilot (synthetic only)
+        run: |
+          python scripts/run_enterprise_pilot.py --json > pilot-results.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          p = json.loads(Path("pilot-results.json").read_text())
+          assert p["status"] == "passed"
+          assert p["signedReviewsVerified"] == 3
+          assert p["artifactDigestsVerified"] == 5
+          assert p["negativeChecksPassed"] == 8
+          assert all(p["negativeChecks"].values())
+          assert p["migrationAuthorization"] == "blocked"
+          assert p["migrationReady"] is False
+          assert p["productionActionsAllowed"] is False
+          assert p["realIndependentKeyCustodyVerified"] is False
+          assert p["auditHeadPersistedExternally"] is False
+          assert p["customerDataAccessed"] is False
+          assert p["productionSystemsTouched"] is False
+          PY
       - name: Check public demo snapshot is current
         run: python scripts/build_public_demo.py --check
 

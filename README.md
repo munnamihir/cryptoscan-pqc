@@ -189,6 +189,18 @@ This is **evidence integrity and reviewer-key verification**, not proof that a m
 
 **Release notice:** Available in the repo development code only; published Action/PyPI versions are unchanged. The default scan and existing assessment formats remain backward compatible.
 
+### Synthetic enterprise signing and audit pilot
+
+The repository includes a reproducible, non-destructive enterprise-style pilot using five synthetic evidence documents, three temporary role-separated Ed25519 signer keys, a test roster pin, signed attestations, and a simulated external audit-head anchor. The actual CLI is exercised end to end, with **eight negative tampering and role-security checks**.
+
+Run from a reviewed checkout with test dependencies:
+
+    python scripts/run_enterprise_pilot.py --json
+
+This demonstrates **only the integrity-check implementation**. Real independent key custody, real change authority, external immutable audit storage, and customer migrations have NOT been tested or approved. No production credentials, keys, or customer data are used.
+
+[Enterprise pilot method and limitations](docs/ENTERPRISE_PILOT.md)
+
 ## Registry-aligned CycloneDX 1.7 CBOMs (opt-in on `main`)
 
 Following feedback from CycloneDX contributors, CryptoScan now supports **opt-in CycloneDX 1.7 output** with registry-aligned names, the `algorithmFamily` enumeration, and a parameter-set identifier *only when the detection establishes it*.

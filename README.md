@@ -201,6 +201,14 @@ This demonstrates **only the integrity-check implementation**. Real independent 
 
 [Enterprise pilot method and limitations](docs/ENTERPRISE_PILOT.md)
 
+### Offline enterprise reviewer identity, key revocation and signed audit witnesses
+
+An **opt-in, read-only** enterprise readiness format can now verify current public-key registration and revocation status against independently pinned files, bind signed reviewers to short-lived **offline-validated OIDC ID tokens** (issuer, audience, subject and nonce), reject same-subject reviewer/approver conflicts, and validate a separately signed audit witness receipt.
+
+This does **not** provision an organization's SSO, sign through a real HSM/KMS, synchronize IdP revocation, provide durable WORM storage, establish identity truth, or authorize cryptographic changes. It still requires externally provided trust material and independent operational approval. No customer data is migrated.
+
+[Protocol and trust requirements](docs/ENTERPRISE_IDENTITY.md) · [Assessment 1.3 schema](docs/schemas/readiness-assessment-v1.3.schema.json)
+
 ## Registry-aligned CycloneDX 1.7 CBOMs (opt-in on `main`)
 
 Following feedback from CycloneDX contributors, CryptoScan now supports **opt-in CycloneDX 1.7 output** with registry-aligned names, the `algorithmFamily` enumeration, and a parameter-set identifier *only when the detection establishes it*.

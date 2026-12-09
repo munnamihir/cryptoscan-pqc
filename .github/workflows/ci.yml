@@ -83,6 +83,8 @@ jobs:
           assert p["customerDataAccessed"] is False
           assert p["productionSystemsTouched"] is False
           PY
+      - name: Verify enterprise reviewer identity and key lifecycle
+        run: python -m unittest discover -s tests -p 'test_enterprise_identity.py' -v
       - name: Check public demo snapshot is current
         run: python scripts/build_public_demo.py --check
 

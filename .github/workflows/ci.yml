@@ -41,6 +41,25 @@ jobs:
           assert report["summary"]["automatedProductionChangesAllowed"] is False
           assert report["coverage"]["scannedFiles"] > 0
           PY
+      - name: Validate versioned governed readiness and blocked approvals
+        run: |
+          python -m cryptoscan assess sample_vulnerable_app \
+            --policy examples/enterprise-policy.json \
+            --evidence examples/enterprise-evidence.json \
+            -o readiness-governed.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft7Validator
+          result=json.loads(Path("readiness-governed.json").read_text())
+          schema=json.loads(Path("docs/schemas/readiness-assessment-v1.1.schema.json").read_text())
+          Draft7Validator(schema).validate(result)
+          assert result["schemaVersion"] == "1.1.0"
+          assert result["governance"]["summary"]["migrationAuthorized"] is False
+          assert result["governance"]["summary"]["exceptionsOverrideGates"] is False
+          assert result["migrationAuthorization"]["status"] == "blocked"
+          assert result["summary"]["automatedProductionChangesAllowed"] is False
+          PY
       - name: Check public demo snapshot is current
         run: python scripts/build_public_demo.py --check
 

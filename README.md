@@ -168,6 +168,17 @@ Every assessment returns `migrationAuthorization.status="blocked"` until future 
 
 **Release notice:** This feature is on `main`; published `@v1.2.0` Action and PyPI `0.1.2` are unchanged.
 
+### Versioned organizational policy and evidence index (advisory)
+
+```bash
+python -m cryptoscan assess ./my-project \
+  --policy examples/enterprise-policy.json \
+  --evidence examples/enterprise-evidence.json \
+  -o governed-readiness.json
+```
+
+Policy revisions, organization-defined **additional** evidence requirements, system owner IDs, exception expirations, and self-reported reviewer records now appear in an explainable JSON governance evaluation. **Evidence submissions are not independently verified and cannot clear migration authorization gates.** No production data or keys are changed. [Governance model](docs/ENTERPRISE_READINESS.md#versioned-governance-policy-and-evidence-indexing-p1-advisory).
+
 ## Registry-aligned CycloneDX 1.7 CBOMs (opt-in on `main`)
 
 Following feedback from CycloneDX contributors, CryptoScan now supports **opt-in CycloneDX 1.7 output** with registry-aligned names, the `algorithmFamily` enumeration, and a parameter-set identifier *only when the detection establishes it*.

@@ -1,0 +1,18 @@
+{
+  "format": "cryptoscan-governance-evidence",
+  "schemaVersion": "1.0.0",
+  "items": [
+    {
+      "id": "evidence-usage-1",
+      "kind": "usage-verification",
+      "artifactRef": "SEC-101",
+      "recordedBy": "example-reviewer"
+    },
+    {
+      "id": "evidence-partner-1",
+      "kind": "partner-interop-test",
+      "artifactRef": "SEC-102",
+      "recordedBy": "example-reviewer"
+    }
+  ]
+}

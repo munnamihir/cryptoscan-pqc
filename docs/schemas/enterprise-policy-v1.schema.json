@@ -1,0 +1,163 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "CryptoScan advisory enterprise governance policy v1",
+  "description": "Organization-authored, local-only screening policy. Its claims cannot approve a migration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "schemaVersion",
+    "id",
+    "revision",
+    "system"
+  ],
+  "properties": {
+    "format": {
+      "const": "cryptoscan-governance-policy"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "revision": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$",
+      "minLength": 1,
+      "maxLength": 128
+    },
+    "system": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "ownerId",
+        "environment",
+        "dataCriticality"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "ownerId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "environment": {
+          "enum": [
+            "production",
+            "staging",
+            "development",
+            "unknown"
+          ]
+        },
+        "dataCriticality": {
+          "enum": [
+            "high",
+            "moderate",
+            "low",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "additionalRequiredEvidence": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 20,
+      "items": {
+        "enum": [
+          "key-custody-review",
+          "crypto-module-attestation",
+          "third-party-review",
+          "partner-interop-test"
+        ]
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "requirementId",
+          "reasonCategory",
+          "ticketRef",
+          "expiresOn"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "requirementId": {
+            "enum": [
+              "registered-owner",
+              "known-criticality",
+              "local-scope-coverage",
+              "usage-verification",
+              "dependency-compatibility",
+              "recovery-rehearsal",
+              "change-approval",
+              "key-custody-review",
+              "crypto-module-attestation",
+              "third-party-review",
+              "partner-interop-test"
+            ]
+          },
+          "reasonCategory": {
+            "enum": [
+              "vendor-delay",
+              "compatibility",
+              "business-dependency",
+              "other"
+            ]
+          },
+          "ticketRef": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "expiresOn": {
+            "type": "string",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "reviewerId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}

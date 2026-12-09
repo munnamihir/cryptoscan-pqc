@@ -179,6 +179,16 @@ python -m cryptoscan assess ./my-project \
 
 Policy revisions, organization-defined **additional** evidence requirements, system owner IDs, exception expirations, and self-reported reviewer records now appear in an explainable JSON governance evaluation. **Evidence submissions are not independently verified and cannot clear migration authorization gates.** No production data or keys are changed. [Governance model](docs/ENTERPRISE_READINESS.md#versioned-governance-policy-and-evidence-indexing-p1-advisory).
 
+### Independent signed-review verification and audit (enterprise preview)
+
+The local assessment can now **verify customer-owned Ed25519 review signatures**, check review-document SHA-256 digests, enforce separation between evidence reviewers and change approvers, and check a hash-chained audit against an independently retained head.
+
+This is **evidence integrity and reviewer-key verification**, not proof that a migration was approved or is technically safe. The trusted roster must be independently provisioned and SHA-256-pinned. Source scans, plaintext customer data, and cryptographic keys are never modified.
+
+[Signing protocol, CLI usage and limitations](docs/REVIEW_ASSURANCE.md) · [Versioned schema](docs/schemas/readiness-assessment-v1.2.schema.json)
+
+**Release notice:** Available in the repo development code only; published Action/PyPI versions are unchanged. The default scan and existing assessment formats remain backward compatible.
+
 ## Registry-aligned CycloneDX 1.7 CBOMs (opt-in on `main`)
 
 Following feedback from CycloneDX contributors, CryptoScan now supports **opt-in CycloneDX 1.7 output** with registry-aligned names, the `algorithmFamily` enumeration, and a parameter-set identifier *only when the detection establishes it*.

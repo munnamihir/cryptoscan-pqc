@@ -1,0 +1,53 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Pinned Ed25519 reviewer trust roster",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "schemaVersion",
+    "principals"
+  ],
+  "properties": {
+    "format": {
+      "const": "cryptoscan-review-trust"
+    },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "principals": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "ed25519PublicKey"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128,
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$"
+          },
+          "role": {
+            "enum": [
+              "evidence-reviewer",
+              "recovery-reviewer",
+              "change-approver"
+            ]
+          },
+          "ed25519PublicKey": {
+            "type": "string",
+            "minLength": 44,
+            "maxLength": 44
+          }
+        }
+      }
+    }
+  }
+}

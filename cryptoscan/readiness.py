@@ -207,7 +207,7 @@ def assess(target: str, max_file_bytes: int = 2 * 1024 * 1024,
             "gates": gates,
         },
         "findings": records,
-     }
+    }
     if policy_path:
         from .governance import evaluate
         assessment["governance"] = evaluate(policy_path, evidence_path, assessment)

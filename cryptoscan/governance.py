@@ -42,7 +42,7 @@ def _pairs_unique(pairs):
     result = {}
     for key, val in pairs:
         if key in result:
-            raise ValueError("Duplicate JSON key is not permitted: " + key[:64])
+            raise ValueError("Duplicate JSON key is not permitted")
         result[key] = val
     return result
 
@@ -132,13 +132,14 @@ def _load_policy(path):
     _id(system["id"], "system.id")
     if system["ownerId"] is not None:
         _id(system["ownerId"], "system.ownerId")
-    if system["environment"] not in ENVIRONMENTS:
+    if not isinstance(system["environment"], str) or system["environment"] not in ENVIRONMENTS:
         raise ValueError("system.environment has an unsupported value")
-    if system["dataCriticality"] not in CRITICALITIES:
+    if not isinstance(system["dataCriticality"], str) or system["dataCriticality"] not in CRITICALITIES:
         raise ValueError("system.dataCriticality has an unsupported value")
 
     extra = _list(doc.get("additionalRequiredEvidence", []), "additionalRequiredEvidence", 20)
-    if len(set(extra)) != len(extra) or not all(isinstance(v, str) and v in ADDITIONAL_EVIDENCE for v in extra):
+    if (not all(isinstance(v, str) and v in ADDITIONAL_EVIDENCE for v in extra)
+            or len(set(extra)) != len(extra)):
         raise ValueError("Additional evidence kinds must be unique and in the supported allowlist")
 
     exceptions = _list(doc.get("exceptions", []), "exceptions", 100)
@@ -152,7 +153,8 @@ def _load_policy(path):
         if item.get("reviewerId") is not None:
             _id(item["reviewerId"], "exception.reviewerId")
         _date(item["expiresOn"])
-        if item["requirementId"] not in REQUIREMENTS or item["reasonCategory"] not in EXCEPTION_REASONS:
+        if (not isinstance(item["reasonCategory"], str) or item["reasonCategory"] not in EXCEPTION_REASONS
+                or item["requirementId"] not in REQUIREMENTS):
             raise ValueError("Unsupported exception control or reason")
         if item["id"] in seen:
             raise ValueError("Duplicate exception identifier")
@@ -173,7 +175,7 @@ def _load_evidence(path):
         _keys(entry, ("id", "kind", "artifactRef", "recordedBy"), label="evidence item")
         for field in ("id", "artifactRef", "recordedBy"):
             _id(entry[field], "evidence." + field)
-        if entry["kind"] not in EVIDENCE_KINDS:
+        if not isinstance(entry["kind"], str) or entry["kind"] not in EVIDENCE_KINDS:
             raise ValueError("Unsupported evidence.kind")
         if entry["id"] in seen:
             raise ValueError("Duplicate evidence item identifier")

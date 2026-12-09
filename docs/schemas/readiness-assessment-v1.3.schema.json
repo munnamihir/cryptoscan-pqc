@@ -1,0 +1,941 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://github.com/munnamihir/cryptoscan-pqc/docs/schemas/readiness-assessment-v1.3.schema.json",
+  "title": "CryptoScan enterprise identity and witness verified readiness (still fail-closed)",
+  "description": "Advisory cryptographic reference inventory and fail-closed migration-authorization gates. NOT compliance certification or authorization to migrate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "schemaVersion",
+    "createdAt",
+    "tool",
+    "policy",
+    "scope",
+    "coverage",
+    "summary",
+    "migrationAuthorization",
+    "findings",
+    "governance",
+    "assurance",
+    "enterpriseTrust"
+  ],
+  "properties": {
+    "format": {
+      "const": "cryptoscan-readiness-assessment"
+    },
+    "schemaVersion": {
+      "const": "1.3.0"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tool": {
+      "type": "object",
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "const": "cryptoscan-pqc"
+        },
+        "version": {
+          "type": "string"
+        }
+      }
+    },
+    "policy": {
+      "type": "object",
+      "required": [
+        "id",
+        "version",
+        "kind",
+        "references",
+        "nistCertified",
+        "complianceDetermination"
+      ],
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "version": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "advisory-screening"
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "url",
+              "role"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri"
+              },
+              "role": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "nistCertified": {
+          "const": false
+        },
+        "complianceDetermination": {
+          "const": false
+        }
+      }
+    },
+    "scope": {
+      "type": "object",
+      "required": [
+        "type",
+        "coverageLimitations"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "file",
+            "directory"
+          ]
+        },
+        "coverageLimitations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "required": [
+        "targetKind",
+        "discoveredFiles",
+        "scannedFiles",
+        "skippedFiles",
+        "excludedDirectories",
+        "skipReasons",
+        "examples",
+        "examplesTruncated",
+        "maxFileBytes",
+        "scopeCoverage"
+      ],
+      "properties": {
+        "targetKind": {
+          "enum": [
+            "file",
+            "directory"
+          ]
+        },
+        "discoveredFiles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "scannedFiles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skippedFiles": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excludedDirectories": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipReasons": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "examples": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "path",
+              "reason"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "examplesTruncated": {
+          "type": "boolean"
+        },
+        "maxFileBytes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "scopeCoverage": {
+          "enum": [
+            "incomplete",
+            "no-local-gaps-observed"
+          ]
+        }
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "algorithmGroups",
+        "migrationReviewCandidates",
+        "evidenceContexts",
+        "migrationReady",
+        "status",
+        "automatedProductionChangesAllowed"
+      ],
+      "properties": {
+        "algorithmGroups": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "migrationReviewCandidates": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "evidenceContexts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "migrationReady": {
+          "const": false
+        },
+        "status": {
+          "const": "manual-verification-required"
+        },
+        "automatedProductionChangesAllowed": {
+          "const": false
+        }
+      }
+    },
+    "migrationAuthorization": {
+      "type": "object",
+      "required": [
+        "status",
+        "reason",
+        "gates"
+      ],
+      "properties": {
+        "status": {
+          "const": "blocked"
+        },
+        "reason": {
+          "type": "string"
+        },
+        "gates": {
+          "type": "array",
+          "minItems": 5,
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "status",
+              "reason"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "status": {
+                "enum": [
+                  "passed",
+                  "blocked"
+                ]
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "primitive",
+          "registryFamily",
+          "parameterSetIdentifier",
+          "classification",
+          "candidateForReview",
+          "evidenceConfidence",
+          "activeUseVerified",
+          "implementationVerified",
+          "occurrenceCount",
+          "contexts",
+          "locations",
+          "requiredVerification"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "primitive": {
+            "type": "string"
+          },
+          "registryFamily": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parameterSetIdentifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "classification": {
+            "enum": [
+              "vulnerable",
+              "broken_classical",
+              "review",
+              "safe",
+              "informational",
+              "unknown"
+            ]
+          },
+          "candidateForReview": {
+            "type": "boolean"
+          },
+          "evidenceConfidence": {
+            "const": "reference-only"
+          },
+          "activeUseVerified": {
+            "const": false
+          },
+          "implementationVerified": {
+            "const": false
+          },
+          "occurrenceCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "contexts": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "locations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "path",
+                "line",
+                "context"
+              ],
+              "properties": {
+                "path": {
+                  "type": "string"
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "context": {
+                  "enum": [
+                    "source",
+                    "test",
+                    "vendored",
+                    "dependency",
+                    "documentation",
+                    "configuration",
+                    "unknown"
+                  ]
+                }
+              }
+            }
+          },
+          "requiredVerification": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "governance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "schemaVersion",
+        "policy",
+        "system",
+        "evidenceIndex",
+        "ruleEvaluations",
+        "exceptions",
+        "summary"
+      ],
+      "properties": {
+        "format": {
+          "const": "cryptoscan-governance-evaluation"
+        },
+        "schemaVersion": {
+          "const": "1.0.0"
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "revision",
+            "schemaVersion",
+            "sha256"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "revision": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "schemaVersion": {
+              "const": "1.0.0"
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}$"
+            }
+          }
+        },
+        "system": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "ownerId",
+            "environment",
+            "dataCriticality",
+            "ownershipVerified"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "ownerId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$",
+                  "minLength": 1,
+                  "maxLength": 128
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "environment": {
+              "enum": [
+                "production",
+                "staging",
+                "development",
+                "unknown"
+              ]
+            },
+            "dataCriticality": {
+              "enum": [
+                "high",
+                "moderate",
+                "low",
+                "unknown"
+              ]
+            },
+            "ownershipVerified": {
+              "const": false
+            }
+          }
+        },
+        "evidenceIndex": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "manifestSha256",
+            "itemsSupplied",
+            "independentlyVerified"
+          ],
+          "properties": {
+            "manifestSha256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "itemsSupplied": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "independentlyVerified": {
+              "const": false
+            }
+          }
+        },
+        "ruleEvaluations": {
+          "type": "array",
+          "minItems": 7,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "result",
+              "basis",
+              "evidenceIds",
+              "independentlyVerified"
+            ],
+            "properties": {
+              "id": {
+                "enum": [
+                  "registered-owner",
+                  "known-criticality",
+                  "local-scope-coverage",
+                  "usage-verification",
+                  "dependency-compatibility",
+                  "recovery-rehearsal",
+                  "change-approval",
+                  "key-custody-review",
+                  "crypto-module-attestation",
+                  "third-party-review",
+                  "partner-interop-test"
+                ]
+              },
+              "result": {
+                "enum": [
+                  "documented-unverified",
+                  "observed-local-only",
+                  "not-met",
+                  "missing"
+                ]
+              },
+              "basis": {
+                "type": "string",
+                "minLength": 1
+              },
+              "evidenceIds": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$",
+                  "minLength": 1,
+                  "maxLength": 128
+                }
+              },
+              "independentlyVerified": {
+                "const": false
+              }
+            }
+          }
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "requirementId",
+              "expiresOn",
+              "result",
+              "waivesBaselineGate"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "requirementId": {
+                "enum": [
+                  "registered-owner",
+                  "known-criticality",
+                  "local-scope-coverage",
+                  "usage-verification",
+                  "dependency-compatibility",
+                  "recovery-rehearsal",
+                  "change-approval",
+                  "key-custody-review",
+                  "crypto-module-attestation",
+                  "third-party-review",
+                  "partner-interop-test"
+                ]
+              },
+              "expiresOn": {
+                "type": "string",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              "result": {
+                "enum": [
+                  "expired",
+                  "pending-independent-review"
+                ]
+              },
+              "waivesBaselineGate": {
+                "const": false
+              }
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "results",
+            "verificationRequired",
+            "migrationAuthorized",
+            "exceptionsOverrideGates"
+          ],
+          "properties": {
+            "results": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "verificationRequired": {
+              "const": true
+            },
+            "migrationAuthorized": {
+              "const": false
+            },
+            "exceptionsOverrideGates": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "assurance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "schemaVersion",
+        "trustedRosterSha256",
+        "signedManifestSha256",
+        "artifactsMatched",
+        "signedReviews",
+        "separationOfDuties",
+        "audit",
+        "summary"
+      ],
+      "properties": {
+        "format": {
+          "const": "cryptoscan-review-assurance"
+        },
+        "schemaVersion": {
+          "const": "1.0.0"
+        },
+        "trustedRosterSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "signedManifestSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "artifactsMatched": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "signedReviews": {
+          "type": "array",
+          "minItems": 2,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "principalId",
+              "role",
+              "action",
+              "evidenceIds",
+              "signatureValid",
+              "roleVerifiedAgainstRoster",
+              "evidenceArtifactDigestsMatched",
+              "claimContentIndependentlyValidated"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$"
+              },
+              "principalId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128,
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$"
+              },
+              "role": {
+                "enum": [
+                  "evidence-reviewer",
+                  "recovery-reviewer",
+                  "change-approver"
+                ]
+              },
+              "action": {
+                "enum": [
+                  "evidence-review",
+                  "recovery-review",
+                  "change-review"
+                ]
+              },
+              "evidenceIds": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 128,
+                  "pattern": "^[A-Za-z0-9][A-Za-z0-9._:/#-]{0,127}$"
+                }
+              },
+              "signatureValid": {
+                "const": true
+              },
+              "roleVerifiedAgainstRoster": {
+                "const": true
+              },
+              "evidenceArtifactDigestsMatched": {
+                "const": true
+              },
+              "claimContentIndependentlyValidated": {
+                "const": false
+              }
+            }
+          }
+        },
+        "separationOfDuties": {
+          "const": "verified-by-distinct-trusted-keys"
+        },
+        "audit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "headSha256",
+            "chainSha256",
+            "events",
+            "externallyAnchored",
+            "note"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "head-anchored-valid",
+                "unanchored-chain-valid",
+                "not-provided"
+              ]
+            },
+            "headSha256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "chainSha256": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{64}$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "events": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "externallyAnchored": {
+              "type": "boolean"
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "signaturesVerified",
+            "artifactIntegrityVerified",
+            "signerRolesVerifiedAgainstPinnedRoster",
+            "organizationIdentityExternallyEstablished",
+            "artifactTruthIndependentlyEstablished",
+            "migrationAuthorized",
+            "productionActionsAllowed"
+          ],
+          "properties": {
+            "signaturesVerified": {
+              "type": "integer",
+              "minimum": 2
+            },
+            "artifactIntegrityVerified": {
+              "const": true
+            },
+            "signerRolesVerifiedAgainstPinnedRoster": {
+              "const": true
+            },
+            "organizationIdentityExternallyEstablished": {
+              "const": false
+            },
+            "artifactTruthIndependentlyEstablished": {
+              "const": false
+            },
+            "migrationAuthorized": {
+              "const": false
+            },
+            "productionActionsAllowed": {
+              "const": false
+            }
+          }
+        }
+      }
+    },
+    "enterpriseTrust": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "format",
+        "schemaVersion",
+        "identityRegistrySha256",
+        "oidcTrustSha256",
+        "oidcAssertionManifestSha256",
+        "reviewerIdentityBindingsVerified",
+        "keyValidityAndRevocationChecked",
+        "subjectLevelSeparationOfDuties",
+        "witnessTrustSha256",
+        "witnessReceiptSha256",
+        "witnessReceiptSignatureVerified",
+        "auditHeadMatchesSignedWitness",
+        "limitations",
+        "migrationAuthorized",
+        "productionActionsAllowed"
+      ],
+      "properties": {
+        "format": {
+          "const": "cryptoscan-enterprise-trust-verification"
+        },
+        "schemaVersion": {
+          "const": "1.0.0"
+        },
+        "identityRegistrySha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "oidcTrustSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "oidcAssertionManifestSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "reviewerIdentityBindingsVerified": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "keyValidityAndRevocationChecked": {
+          "const": true
+        },
+        "subjectLevelSeparationOfDuties": {
+          "const": "verified"
+        },
+        "witnessTrustSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "witnessReceiptSha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "witnessReceiptSignatureVerified": {
+          "const": true
+        },
+        "auditHeadMatchesSignedWitness": {
+          "const": true
+        },
+        "limitations": {
+          "type": "array",
+          "minItems": 4,
+          "items": {
+            "type": "string"
+          }
+        },
+        "migrationAuthorized": {
+          "const": false
+        },
+        "productionActionsAllowed": {
+          "const": false
+        }
+      }
+    }
+  }
+}

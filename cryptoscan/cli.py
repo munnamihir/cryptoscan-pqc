@@ -5,7 +5,7 @@ import json
 import os
 import sys
 
-from . import scanner, cbom, report
+from . import scanner, cbom, report, readiness
 from .knowledge import lookup
 
 EXIT_CLEAN = 0
@@ -42,6 +42,27 @@ def _run_scan(args) -> int:
     return EXIT_CLEAN
 
 
+def _run_assessment(args) -> int:
+    try:
+        document = readiness.assess(args.path, max_file_bytes=args.max_file_bytes)
+    except (ValueError, OSError) as exc:
+        print(f"error: cannot assess target: {exc}", file=sys.stderr)
+        return EXIT_ERROR
+
+    encoded = json.dumps(document, indent=2) + "\n"
+    if args.output:
+        try:
+            with open(args.output, "w", encoding="utf-8") as fh:
+                fh.write(encoded)
+        except OSError as exc:
+            print(f"error: cannot write assessment: {exc}", file=sys.stderr)
+            return EXIT_ERROR
+        print(f"Assessment written to {args.output}", file=sys.stderr)
+    else:
+        print(encoded, end="")
+    return EXIT_CLEAN  # Success means report generated, NEVER migration authorization.
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="cryptoscan",
@@ -61,6 +82,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--fail-on-vulnerable", action="store_true",
                    help="exit non-zero if quantum-vulnerable assets are found (CI gate)")
     s.set_defaults(func=_run_scan)
+
+    a = sub.add_parser(
+        "assess", help="read-only enterprise migration readiness assessment (JSON)")
+    a.add_argument("path", help="local source file or directory to assess")
+    a.add_argument("-o", "--output", help="write JSON report to a local file")
+    a.add_argument("--max-file-bytes", type=int, default=2 * 1024 * 1024,
+                   help="per-file scan limit, 1 to 104857600 bytes (default: 2097152)")
+    a.set_defaults(func=_run_assessment)
     return p
 
 

@@ -118,6 +118,69 @@ def _run_audit_build(args) -> int:
         return EXIT_ERROR
 
 
+def _run_provider_preflight(args) -> int:
+    """Explicit provider diagnostics, not approval or migration authorization."""
+    from . import provider_adapters
+    if args.kms_sign_probe and not args.live_kms:
+        print("error: a signing probe requires --live-kms", file=sys.stderr)
+        return EXIT_ERROR
+    oidc_supplied = any([args.oidc_trust, args.oidc_trust_sha256,
+                         args.oidc_jwks_export])
+    kms_supplied = any([args.kms_key_arn, args.kms_region, args.trust_roster,
+                        args.trust_roster_sha256, args.principal_id,
+                        args.live_kms, args.kms_sign_probe])
+    if not oidc_supplied and not kms_supplied:
+        print("error: supply a pinned local OIDC JWKS export or explicit live AWS KMS inputs",
+              file=sys.stderr)
+        return EXIT_ERROR
+    if oidc_supplied and not all([args.oidc_trust, args.oidc_trust_sha256,
+                                  args.oidc_jwks_export]):
+        print("error: JWKS matching requires --oidc-trust, --oidc-trust-sha256 and --oidc-jwks-export",
+              file=sys.stderr)
+        return EXIT_ERROR
+    if kms_supplied and not (args.live_kms and all([
+        args.kms_key_arn, args.kms_region, args.trust_roster,
+        args.trust_roster_sha256, args.principal_id,
+    ])):
+        print("error: AWS KMS verification requires explicit --live-kms and all pinned key inputs",
+              file=sys.stderr)
+        return EXIT_ERROR
+    try:
+        report = {
+            "format": "cryptoscan-provider-preflight",
+            "schemaVersion": "1.0.0",
+            "migrationAuthorized": False,
+            "productionActionsAllowed": False,
+            "oidcJwks": None,
+            "awsKms": None,
+        }
+        if oidc_supplied:
+            report["oidcJwks"] = provider_adapters.verify_exported_oidc_jwks(
+                args.oidc_trust, args.oidc_trust_sha256, args.oidc_jwks_export)
+        if kms_supplied:
+            report["awsKms"] = provider_adapters.live_aws_kms_preflight(
+                key_arn=args.kms_key_arn, region=args.kms_region,
+                roster_path=args.trust_roster,
+                roster_sha256=args.trust_roster_sha256,
+                principal_id=args.principal_id,
+                sign_synthetic_probe=args.kms_sign_probe)
+        content = json.dumps(report, indent=2, sort_keys=True) + "\n"
+        if args.output:
+            # Avoid overwriting an existing report, following audit-build.
+            fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL
+                         | getattr(os, "O_NOFOLLOW", 0), 0o600)
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                handle.write(content)
+            print("Provider preflight written to a new local file", file=sys.stderr)
+        else:
+            print(content, end="")
+        return EXIT_CLEAN
+    except (ValueError, OSError) as exc:
+        # Provider SDK error details are not written to the report.
+        print("error: provider preflight unsuccessful: " + str(exc), file=sys.stderr)
+        return EXIT_ERROR
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(
         prog="cryptoscan",
@@ -173,6 +236,24 @@ def build_parser() -> argparse.ArgumentParser:
     audit.add_argument("-o", "--output", required=True,
                        help="new audit JSON file (existing files are never overwritten)")
     audit.set_defaults(func=_run_audit_build)
+
+    provider = sub.add_parser(
+        "provider-preflight",
+        help="verify exported OIDC JWKS against pinned trust and/or explicitly inspect an AWS KMS signing key")
+    provider.add_argument("--oidc-trust", help="independently pinned local OIDC trust JSON")
+    provider.add_argument("--oidc-trust-sha256", help="trusted exact SHA-256 of OIDC trust")
+    provider.add_argument("--oidc-jwks-export", help="admin-exported local public JWKS snapshot (no URL fetching)")
+    provider.add_argument("--live-kms", action="store_true",
+                          help="explicit opt-in to read AWS KMS key metadata over the network")
+    provider.add_argument("--kms-key-arn", help="full key UUID ARN; aliases are not accepted")
+    provider.add_argument("--kms-region", help="AWS region matching the key ARN")
+    provider.add_argument("--trust-roster", help="pinned local reviewer public-key roster")
+    provider.add_argument("--trust-roster-sha256", help="trusted exact SHA-256 of reviewer roster")
+    provider.add_argument("--principal-id", help="review principal to match the KMS managed public key")
+    provider.add_argument("--kms-sign-probe", action="store_true",
+                          help="explicitly ask KMS to sign ONLY an ephemeral random synthetic challenge")
+    provider.add_argument("-o", "--output", help="write new report file; never overwrite")
+    provider.set_defaults(func=_run_provider_preflight)
     return p
 
 

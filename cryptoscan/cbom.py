@@ -19,7 +19,9 @@ def _component(finding: Finding, spec_version: str = SPEC_VERSION) -> dict:
     algo_props = {"primitive": algo.primitive if algo else "unknown"}
     if algo and algo.classical_bits is not None:
         algo_props["classicalSecurityLevel"] = algo.classical_bits
-    algo_props["nistQuantumSecurityLevel"] = algo.nist_quantum_level if algo else 0
+    # Unknown parameter sets must not be assigned a security category.
+    if algo and algo.nist_quantum_level is not None:
+        algo_props["nistQuantumSecurityLevel"] = algo.nist_quantum_level
     display_name = algo.name if algo else finding.algo_key
     if spec_version == "1.7":
         designation = registry_name(finding.algo_key)

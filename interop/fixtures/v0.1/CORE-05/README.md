@@ -29,3 +29,25 @@ and [Qryptoe issue #2](https://github.com/Qryptoe/cbom-toolkit/issues/2).
 
 This is a safe provisional engineering check: no production changes, deployment,
 migration execution, or claim of jointly validated interoperability.
+
+## Producer CBOM serialization check (draft)
+
+The regression suite also calls CryptoScan's actual `scan` CLI with `--format json`
+and both `--cyclonedx-version 1.6` and `1.7`. It parses the emitted
+JSON and asserts:
+
+- One `crypto/algorithm/rsa` cryptographic asset.
+- Four `evidence.occurrences` with `location: example.py` and lines 1/2/3/6.
+- No source-code excerpts in the CBOM; only source path and line survive.
+- No top-level `dependencies` entries. **Omitted dependency information is
+  not evidence that actual runtime dependencies are absent.**
+- No claim of executed/operational cryptographic usage or finding confidence.
+- The emitted CycloneDX **1.6** document passes the repository's pinned
+  1.6 JSON schema. The 1.7 serialization assertions do not independently
+  validate against an official 1.7 schema or CLI.
+
+The test JSON round-trip demonstrates producer serialization preservation,
+**not Qryptoe consumer ingestion**. The next cross-project experiment must
+run a pinned Qryptoe consumer against a freshly generated CryptoScan CBOM
+and separately document preserved or missing fields. Test output is generated
+in memory; no frozen output is misrepresented as real execution.

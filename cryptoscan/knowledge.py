@@ -12,7 +12,8 @@ Quantum status values:
   safe              - quantum-resistant (NIST PQC) or unaffected at current parameters
   informational     - not a quantum-relevant decision point (e.g. password hashing)
 
-nist_quantum_level: Claimed NIST PQC category when parameterized and known;\n  None = unknown/not established (must not be inferred); 0 = no PQC category reported.
+nist_quantum_level: Claimed NIST PQC category when parameterized and known;
+  None = unknown/not established (must not be inferred); 0 = no PQC category reported.
 """
 
 from dataclasses import dataclass, field

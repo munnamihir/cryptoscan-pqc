@@ -51,6 +51,9 @@ V17 = {
     "ml-kem-768": RegistryName("ML-KEM-768", "ML-KEM", "768"),
     "ml-kem-1024": RegistryName("ML-KEM-1024", "ML-KEM", "1024"),
     "ml-dsa": RegistryName("ML-DSA", "ML-DSA"),  # no 44/65/87 inferred
+    "ml-dsa-44": RegistryName("ML-DSA-44", "ML-DSA", "44"),
+    "ml-dsa-65": RegistryName("ML-DSA-65", "ML-DSA", "65"),
+    "ml-dsa-87": RegistryName("ML-DSA-87", "ML-DSA", "87"),
     "slh-dsa": RegistryName("SLH-DSA", "SLH-DSA"),  # no variant inferred
 }
 

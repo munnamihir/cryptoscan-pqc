@@ -12,7 +12,7 @@ Quantum status values:
   safe              - quantum-resistant (NIST PQC) or unaffected at current parameters
   informational     - not a quantum-relevant decision point (e.g. password hashing)
 
-nist_quantum_level: NIST PQC security category (1,3,5). 0 = not quantum-safe.
+nist_quantum_level: Claimed NIST PQC category when parameterized and known;\n  None = unknown/not established (must not be inferred); 0 = no PQC category reported.
 """
 
 from dataclasses import dataclass, field
@@ -26,7 +26,7 @@ class Algo:
     family: str
     quantum_status: str
     classical_bits: Optional[int] = None
-    nist_quantum_level: int = 0
+    nist_quantum_level: Optional[int] = 0
     oid: Optional[str] = None
     recommendation: str = ""
     replacement: Optional[str] = None
@@ -108,13 +108,19 @@ ALGORITHMS = {
                    "Modern password hashing; not quantum-relevant."),
 
     # ---- Post-quantum (the migration targets) -------------------------------
-    "ml-kem": Algo("ML-KEM (Kyber)", "kem", "ml-kem", "safe", None, 3, None,
+    "ml-kem": Algo("ML-KEM (parameter set unknown)", "kem", "ml-kem", "safe", None, None, None,
                    "NIST FIPS 203 KEM. This is a migration target."),
     "ml-kem-512": Algo("ML-KEM-512", "kem", "ml-kem", "safe", None, 1, None, "NIST FIPS 203, category 1."),
     "ml-kem-768": Algo("ML-KEM-768", "kem", "ml-kem", "safe", None, 3, None, "NIST FIPS 203, category 3."),
     "ml-kem-1024": Algo("ML-KEM-1024", "kem", "ml-kem", "safe", None, 5, None, "NIST FIPS 203, category 5."),
-    "ml-dsa": Algo("ML-DSA (Dilithium)", "signature", "ml-dsa", "safe", None, 3, None,
+    "ml-dsa": Algo("ML-DSA (parameter set unknown)", "signature", "ml-dsa", "safe", None, None, None,
                    "NIST FIPS 204 signature. This is a migration target."),
+    "ml-dsa-44": Algo("ML-DSA-44", "signature", "ml-dsa", "safe", None, 2, None,
+                      "NIST FIPS 204, category 2."),
+    "ml-dsa-65": Algo("ML-DSA-65", "signature", "ml-dsa", "safe", None, 3, None,
+                      "NIST FIPS 204, category 3."),
+    "ml-dsa-87": Algo("ML-DSA-87", "signature", "ml-dsa", "safe", None, 5, None,
+                      "NIST FIPS 204, category 5."),
     "slh-dsa": Algo("SLH-DSA (SPHINCS+)", "signature", "slh-dsa", "safe", None, 3, None,
                     "NIST FIPS 205 hash-based signature."),
     "falcon": Algo("Falcon", "signature", "falcon", "safe", None, 5, None,

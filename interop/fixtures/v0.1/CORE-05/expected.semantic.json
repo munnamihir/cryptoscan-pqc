@@ -1,0 +1,24 @@
+{
+  "contract": "v0.1-draft",
+  "case_id": "CORE-05/source-observation-vs-usage",
+  "status": "provisional_not_jointly_approved",
+  "source": "source/example.py",
+  "producer_baseline": "CryptoScan-PQC v1.2.0",
+  "producer_commit": "112685ec8e8a77c84329c05eb7cef223d3cb452c",
+  "upstream_pr": "https://github.com/Qryptoe/cbom-toolkit/pull/3",
+  "expected_algorithm_assets": 1,
+  "expected_algorithm_key": "rsa",
+  "expected_occurrence_lines": [
+    1,
+    2,
+    3,
+    6
+  ],
+  "expected_no_hit_lines": [
+    4,
+    5,
+    7
+  ],
+  "operational_usage": "not_verified",
+  "notes": "Heuristic lexical detections include comments, imports and an uncalled function; no operational-use inference. Test pinned v1.2.0 semantics only."
+}

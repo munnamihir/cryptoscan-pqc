@@ -1,0 +1,47 @@
+{
+  "status": "independent_proposal_not_frozen",
+  "case": "CORE-01",
+  "synthetic": true,
+  "expected_classical_identities": [
+    {
+      "logical_id": "rsa-2048",
+      "display_name": "RSA-2048",
+      "algorithm": "RSA",
+      "reported_key_bits": 2048,
+      "source_location": "identity.cs",
+      "line": 1
+    },
+    {
+      "logical_id": "ecdsa-p256",
+      "display_name": "ECDSA P-256",
+      "algorithm": "ECDSA",
+      "reported_curve": "P-256",
+      "source_location": "identity.cs",
+      "line": 2
+    }
+  ],
+  "scanner_expected": [
+    {
+      "name": "RSA",
+      "line": 1,
+      "not_inferred": [
+        "key_bits",
+        "signature_scheme",
+        "operational_use"
+      ]
+    },
+    {
+      "name": "ECDSA",
+      "line": 2,
+      "not_inferred": [
+        "curve",
+        "operational_use"
+      ]
+    }
+  ],
+  "limitations": [
+    "Labels in hand-authored documents are claims only; not validated cryptographic usage.",
+    "Scanner should preserve generic detections without inferring a key size or named curve.",
+    "Source comments are synthetic and not executed."
+  ]
+}

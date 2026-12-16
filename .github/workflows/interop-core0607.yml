@@ -52,7 +52,7 @@ jobs:
         run: |
           for case in CORE-06 CORE-07; do
             for version in 1.6 1.7; do
-              PYTHONPATH=qryptoe-consumer python -m qryptoe_cbom "interop/fixtures/v0.1/$case/synthetic-$version.json" --validate > "/tmp/$case-$version.json"
+              PYTHONPATH=qryptoe-consumer python -m qryptoe_cbom "interop/fixtures/v0.1/$case/synthetic-$version.json" --validate --verbose-errors > "/tmp/$case-$version.json"
             done
           done
       - name: Check Qryptoe's parsed semantics without fabricating edges

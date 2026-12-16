@@ -1,0 +1,42 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "components": [
+    {
+      "type": "application",
+      "name": "synthetic-app",
+      "bom-ref": "application"
+    },
+    {
+      "type": "library",
+      "name": "synthetic-crypto-library",
+      "bom-ref": "crypto-library"
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "RSA",
+      "bom-ref": "crypto-algorithm",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke"
+        }
+      }
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "application",
+      "dependsOn": [
+        "crypto-library"
+      ]
+    },
+    {
+      "ref": "crypto-library",
+      "provides": [
+        "crypto-algorithm"
+      ]
+    }
+  ]
+}

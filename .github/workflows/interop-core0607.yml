@@ -1,0 +1,89 @@
+name: CORE-06-07 synthetic graph interoperability
+on:
+  pull_request:
+    paths:
+      - 'interop/fixtures/v0.1/CORE-06/**'
+      - 'interop/fixtures/v0.1/CORE-07/**'
+      - 'tests/test_interop_core0607.py'
+      - '.github/workflows/interop-core0607.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'interop/fixtures/v0.1/CORE-06/**'
+      - 'interop/fixtures/v0.1/CORE-07/**'
+      - 'tests/test_interop_core0607.py'
+      - '.github/workflows/interop-core0607.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  graph-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate fixture semantic expectations before consumption
+        run: python -m unittest discover -s tests -p test_interop_core0607.py -v
+      - name: Obtain pinned official CycloneDX CLI
+        run: |
+          curl --fail --location --retry 3 --max-time 180 -o "$RUNNER_TEMP/cyclonedx" https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-linux-x64
+          echo "bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746  $RUNNER_TEMP/cyclonedx" | sha256sum -c -
+          chmod 755 "$RUNNER_TEMP/cyclonedx"
+      - name: Validate each hand-authored fixture using official CLI
+        run: |
+          for case in CORE-06 CORE-07; do
+            for version in 1.6 1.7; do
+              "$RUNNER_TEMP/cyclonedx" validate --input-file "interop/fixtures/v0.1/$case/synthetic-$version.json" --input-format json --input-version "v${version/./_}" --fail-on-errors
+            done
+          done
+      - name: Check out pinned Qryptoe consumer independently
+        uses: actions/checkout@v4
+        with:
+          repository: Qryptoe/cbom-toolkit
+          ref: a3830a6ba7d0b218479e4b90cd9cf5228c394e36
+          path: qryptoe-consumer
+          persist-credentials: false
+      - name: Install pinned consumer's validation requirements
+        run: python -m pip install -r qryptoe-consumer/requirements-validation.txt
+      - name: Consume and validate all four CBOMs
+        run: |
+          for case in CORE-06 CORE-07; do
+            for version in 1.6 1.7; do
+              PYTHONPATH=qryptoe-consumer python -m qryptoe_cbom "interop/fixtures/v0.1/$case/synthetic-$version.json" --validate > "/tmp/$case-$version.json"
+            done
+          done
+      - name: Check Qryptoe's parsed semantics without fabricating edges
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          for version in ("1.6", "1.7"):
+              a = json.loads(Path(f"/tmp/CORE-06-{version}.json").read_text())
+              g = a["dependency_analysis"]
+              assert a["spec_version"] == version
+              assert a["asset_count"] == 1
+              assert a["schema_validation"]["status"] == "passed"
+              assert (g["dependency_edge_count"], g["provides_edge_count"]) == (1, 1)
+              assert g["unresolved_refs"] == []
+              assert "crypto-algorithm" in g["entities_without_dependency_entry"]
+              assert "application" not in g["entities_without_dependency_entry"]
+              assert "crypto-library" not in g["entities_without_dependency_entry"]
+              asset = next(x for x in g["review_candidates"] if x["asset_ref"] == "crypto-algorithm")
+              assert asset["reported_providers"] == ["crypto-library"]
+              assert asset["reported_dependents"] == []  # provides must not be traversed as dependsOn
+              b = json.loads(Path(f"/tmp/CORE-07-{version}.json").read_text())
+              h = b["dependency_analysis"]
+              assert b["spec_version"] == version
+              assert b["schema_validation"]["status"] == "passed"
+              assert (h["dependency_edge_count"], h["provides_edge_count"]) == (1, 0)
+              assert h["unresolved_refs"] == []
+              assert set(h["entities_without_dependency_entry"]) == {"omitted", "target"}
+              assert "field_omitted" not in h["entities_without_dependency_entry"]
+              assert "empty" not in h["entities_without_dependency_entry"]
+              print(f"CORE-06/07 {version}: graph edges, no invented transitive dependency, and entry presence validated.")
+          PY

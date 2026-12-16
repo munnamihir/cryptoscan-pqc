@@ -77,9 +77,8 @@ jobs:
                   assert not report["dependency_analysis"]["dependency_edge_count"]
                   assert not report["dependency_analysis"]["provides_edge_count"]
                   for name, asset in assets.items():
-                      assert asset["reported_quantum_security_level"] is None
+                      assert asset["reported_quantum_security_level"] == (0 if kind == "generated" else None)
                       assert asset["parameter_set"] is None
-                      assert asset["reported_quantum_security_level"] is None
                       assert asset["producer_evidence"]["occurrence_count"] == 1
                   assert "2048" not in assets and "P-256" not in assets
                   if kind == "generated":

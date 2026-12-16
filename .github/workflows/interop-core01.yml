@@ -1,0 +1,87 @@
+name: CORE-01 classical identity interoperability
+on:
+  pull_request:
+    paths:
+      - 'interop/fixtures/v0.1/CORE-01/**'
+      - 'tests/test_interop_core01.py'
+      - '.github/workflows/interop-core01.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'interop/fixtures/v0.1/CORE-01/**'
+      - 'tests/test_interop_core01.py'
+      - '.github/workflows/interop-core01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  classical-identity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run independent source and identity assertions
+        run: python -m unittest discover -s tests -p test_interop_core01.py -v
+      - name: Generate real CryptoScan CBOMs (generic names, no invented params)
+        run: |
+          python -m cryptoscan scan interop/fixtures/v0.1/CORE-01/source --cyclonedx-version 1.6 -o "$RUNNER_TEMP/core01-generated-1.6.json" >/dev/null
+          python -m cryptoscan scan interop/fixtures/v0.1/CORE-01/source --cyclonedx-version 1.7 -o "$RUNNER_TEMP/core01-generated-1.7.json" >/dev/null
+      - name: Obtain pinned official CycloneDX CLI
+        run: |
+          curl --fail --location --retry 3 --max-time 180 -o "$RUNNER_TEMP/cyclonedx" https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-linux-x64
+          echo "bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746  $RUNNER_TEMP/cyclonedx" | sha256sum -c -
+          chmod 755 "$RUNNER_TEMP/cyclonedx"
+      - name: Official CLI validate both hand-authored and generated documents
+        run: |
+          for version in 1.6 1.7; do
+            for file in "interop/fixtures/v0.1/CORE-01/hand-authored-$version.json" "$RUNNER_TEMP/core01-generated-$version.json"; do
+              "$RUNNER_TEMP/cyclonedx" validate --input-file "$file" --input-format json --input-version "v${version/./_}" --fail-on-errors
+            done
+          done
+      - name: Check out pinned independent Qryptoe consumer
+        uses: actions/checkout@v4
+        with:
+          repository: Qryptoe/cbom-toolkit
+          ref: a3830a6ba7d0b218479e4b90cd9cf5228c394e36
+          path: qryptoe-consumer
+          persist-credentials: false
+      - name: Install pinned consumer schema-validation dependencies
+        run: python -m pip install -r qryptoe-consumer/requirements-validation.txt
+      - name: Verify consumer identity and source provenance for both versions
+        env:
+          PYTHONPATH: qryptoe-consumer
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from qryptoe_cbom import inspect_bom
+          from qryptoe_cbom.schema import validate_bom
+          for version in ("1.6","1.7"):
+              for kind in ("generated","hand-authored"):
+                  path = (Path(os.environ["RUNNER_TEMP"])/f"core01-generated-{version}.json"
+                          if kind == "generated" else
+                          Path(f"interop/fixtures/v0.1/CORE-01/hand-authored-{version}.json"))
+                  doc = json.loads(path.read_text())
+                  assert validate_bom(doc)["status"] == "passed"
+                  report = inspect_bom(doc, include_evidence=True)
+                  assert report["spec_version"] == version
+                  assert report["asset_count"] == 2
+                  assets = {a["name"]:a for a in report["assets"]}
+                  expected = {"RSA","ECDSA"} if kind == "generated" else {"RSA-2048","ECDSA P-256"}
+                  assert set(assets) == expected, (kind, version, sorted(assets))
+                  assert not report["dependency_analysis"]["dependency_edge_count"]
+                  assert not report["dependency_analysis"]["provides_edge_count"]
+                  for name, asset in assets.items():
+                      assert asset["reported_quantum_security_level"] == (0 if kind == "generated" else None)
+                      assert asset["parameter_set"] is None
+                      assert asset["producer_evidence"]["occurrence_count"] == 1
+                  assert "2048" not in assets and "P-256" not in assets
+                  if kind == "generated":
+                      assert all("2048" not in a["name"] and "P-256" not in a["name"] for a in report["assets"])
+                  print(f"CORE-01 {kind} CycloneDX {version}: schema, two assets and source evidence checked")
+          PY

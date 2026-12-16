@@ -1,0 +1,116 @@
+name: CORE-02-03 synthetic interoperability
+on:
+  pull_request:
+    paths:
+      - 'interop/fixtures/v0.1/CORE-02-03/**'
+      - 'tests/test_interop_core0203.py'
+      - 'cryptoscan/**'
+      - '.github/workflows/interop-core0203.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'interop/fixtures/v0.1/CORE-02-03/**'
+      - 'tests/test_interop_core0203.py'
+      - 'cryptoscan/**'
+      - '.github/workflows/interop-core0203.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  synthetic-producer-consumer:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check out independent CryptoScan producer
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install test dependencies
+        run: python -m pip install -e '.[test]'
+      - name: Run exact source regression
+        run: python -m unittest discover -s tests -p test_interop_core0203.py -v
+      - name: Generate fresh CBOMs, not hand-authored outputs
+        run: |
+          for version in 1.6 1.7; do
+            python -m cryptoscan scan interop/fixtures/v0.1/CORE-02-03/source --format json --cyclonedx-version "$version" > "/tmp/cryptoscan-core0203-${version}.json"
+          done
+      - name: Obtain pinned official CycloneDX CLI with digest verification
+        run: |
+          curl --fail --location --retry 3 --max-time 180 -o "$RUNNER_TEMP/cyclonedx" https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-linux-x64
+          echo "bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746  $RUNNER_TEMP/cyclonedx" | sha256sum -c -
+          chmod 755 "$RUNNER_TEMP/cyclonedx"
+      - name: Validate actual producer outputs with official CycloneDX CLI
+        run: |
+          for version in 1.6 1.7; do
+            "$RUNNER_TEMP/cyclonedx" validate --input-file "/tmp/cryptoscan-core0203-${version}.json" --input-format json --input-version "v${version/./_}" --fail-on-errors
+          done
+      - name: Check out pinned independent Qryptoe consumer
+        uses: actions/checkout@v4
+        with:
+          repository: Qryptoe/cbom-toolkit
+          ref: a3830a6ba7d0b218479e4b90cd9cf5228c394e36
+          path: qryptoe-consumer
+          persist-credentials: false
+      - name: Validate and consume both formats
+        run: |
+          for version in 1.6 1.7; do
+            PYTHONPATH=qryptoe-consumer python -m qryptoe_cbom "/tmp/cryptoscan-core0203-${version}.json" --validate --evidence-summary --include-evidence > "/tmp/qryptoe-core0203-${version}.json"
+          done
+      - name: Assert independently authored semantics survive transport
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          fixture = Path("interop/fixtures/v0.1/CORE-02-03/expected.semantic.json")
+          spec = json.loads(fixture.read_text(encoding="utf-8"))
+          entries = spec["explicit"] + spec["family_only"]
+          for version in ("1.6", "1.7"):
+              source = json.loads(Path(f"/tmp/cryptoscan-core0203-{version}.json").read_text())
+              result = json.loads(Path(f"/tmp/qryptoe-core0203-{version}.json").read_text())
+              assert source["specVersion"] == result["spec_version"] == version
+              assert len(source["components"]) == result["asset_count"] == spec["expected_algorithm_assets"]
+              assert result["schema_validation"]["status"] != "not_requested"
+              produced = {c["bom-ref"].split("/")[-1]: c for c in source["components"]}
+              consumed = {c["bom_ref"].split("/")[-1]: c for c in result["assets"]}
+              assert set(produced) == set(consumed) == {e["key"] for e in entries}
+              assert "dependencies" not in source
+              assert result["dependency_analysis"]["dependency_edge_count"] == 0
+              assert result["dependency_analysis"]["provides_edge_count"] == 0
+              for item in entries:
+                  p = produced[item["key"]]
+                  c = consumed[item["key"]]
+                  props = p["cryptoProperties"]["algorithmProperties"]
+                  expected_occurrences = [{"location": item["location"], "line": item["line"]}]
+                  assert p["evidence"]["occurrences"] == expected_occurrences
+                  assert c["bom_ref"] == p["bom-ref"]
+                  assert c["primitive"] == props["primitive"] == item["primitive"]
+                  assert c["producer_evidence"]["occurrence_count"] == 1
+                  assert c["producer_evidence"]["status"] == "producer_reported_not_verified"
+                  assert c["producer_evidence"]["operational_usage"] == "not_verified"
+                  assert c["producer_evidence"]["reported_values"]["evidence"]["occurrences"] == expected_occurrences
+                  assert "oid" not in p["cryptoProperties"]
+                  assert c["oid"] is None
+                  if version == "1.7":
+                      assert c["algorithm_family"] == props["algorithmFamily"] == item["family"]
+                  else:
+                      assert "algorithmFamily" not in props
+                      assert c["algorithm_family"] is None
+                  if "parameter_set_identifier" in item:
+                      assert c["reported_quantum_security_level"] == props["nistQuantumSecurityLevel"] == item["nominal_nist_category"]
+                      if version == "1.7":
+                          assert c["parameter_set"] == props["parameterSetIdentifier"] == item["parameter_set_identifier"]
+                      else:
+                          assert "parameterSetIdentifier" not in props
+                          assert c["parameter_set"] is None
+                  else:
+                      assert "nistQuantumSecurityLevel" not in props
+                      assert "parameterSetIdentifier" not in props
+                      assert c["reported_quantum_security_level"] is None
+                      assert c["parameter_set"] is None
+              print(f"CORE-02/03 {version}: eight distinct assets and source occurrences preserved; unsupported metadata not inferred.")
+          PY

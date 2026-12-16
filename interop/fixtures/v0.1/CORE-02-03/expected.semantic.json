@@ -1,0 +1,104 @@
+{
+  "contract": "v0.1-draft",
+  "status": "independent_producer_test_not_jointly_approved",
+  "case_ids": [
+    "CORE-02",
+    "CORE-03"
+  ],
+  "source_provenance": "synthetic_source_comments_not_executed",
+  "expected_algorithm_assets": 8,
+  "expected_total_occurrences": 8,
+  "consumer_baseline": "a3830a6ba7d0b218479e4b90cd9cf5228c394e36",
+  "explicit": [
+    {
+      "key": "ml-kem-512",
+      "name": "ML-KEM-512",
+      "family": "ML-KEM",
+      "parameter_set_identifier": "512",
+      "nominal_nist_category": 1,
+      "primitive": "kem",
+      "location": "explicit.py",
+      "line": 1,
+      "proposed_registry_oid_not_producer_output": "2.16.840.1.101.3.4.4.1"
+    },
+    {
+      "key": "ml-kem-768",
+      "name": "ML-KEM-768",
+      "family": "ML-KEM",
+      "parameter_set_identifier": "768",
+      "nominal_nist_category": 3,
+      "primitive": "kem",
+      "location": "explicit.py",
+      "line": 2,
+      "proposed_registry_oid_not_producer_output": "2.16.840.1.101.3.4.4.2"
+    },
+    {
+      "key": "ml-kem-1024",
+      "name": "ML-KEM-1024",
+      "family": "ML-KEM",
+      "parameter_set_identifier": "1024",
+      "nominal_nist_category": 5,
+      "primitive": "kem",
+      "location": "explicit.py",
+      "line": 3,
+      "proposed_registry_oid_not_producer_output": "2.16.840.1.101.3.4.4.3"
+    },
+    {
+      "key": "ml-dsa-44",
+      "name": "ML-DSA-44",
+      "family": "ML-DSA",
+      "parameter_set_identifier": "44",
+      "nominal_nist_category": 2,
+      "primitive": "signature",
+      "location": "explicit.py",
+      "line": 4,
+      "proposed_registry_oid_not_producer_output": "2.16.840.1.101.3.4.3.17"
+    },
+    {
+      "key": "ml-dsa-65",
+      "name": "ML-DSA-65",
+      "family": "ML-DSA",
+      "parameter_set_identifier": "65",
+      "nominal_nist_category": 3,
+      "primitive": "signature",
+      "location": "explicit.py",
+      "line": 5,
+      "proposed_registry_oid_not_producer_output": "2.16.840.1.101.3.4.3.18"
+    },
+    {
+      "key": "ml-dsa-87",
+      "name": "ML-DSA-87",
+      "family": "ML-DSA",
+      "parameter_set_identifier": "87",
+      "nominal_nist_category": 5,
+      "primitive": "signature",
+      "location": "explicit.py",
+      "line": 6,
+      "proposed_registry_oid_not_producer_output": "2.16.840.1.101.3.4.3.19"
+    }
+  ],
+  "family_only": [
+    {
+      "key": "ml-kem",
+      "name_17": "ML-KEM",
+      "family": "ML-KEM",
+      "primitive": "kem",
+      "location": "family_only.py",
+      "line": 1
+    },
+    {
+      "key": "ml-dsa",
+      "name_17": "ML-DSA",
+      "family": "ML-DSA",
+      "primitive": "signature",
+      "location": "family_only.py",
+      "line": 2
+    }
+  ],
+  "limits": [
+    "No runtime verification",
+    "Source references are synthetically fabricated comments",
+    "OIDs listed for comparison are reviewed-source candidates; CryptoScan does not serialize them for these findings",
+    "Do not infer dependencies, verified usage, or agreement on licensing"
+  ]
+}

@@ -1,0 +1,25 @@
+name: Candidate v0.1 fixture manifest verification
+on:
+  pull_request:
+    paths:
+      - 'interop/manifests/v0.1-candidate.json'
+      - 'scripts/verify_interop_manifest.py'
+      - '.github/workflows/interop-manifest-v01.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify-fixture-digests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check manifest structure without network
+        run: python scripts/verify_interop_manifest.py --offline
+      - name: Verify pinned cross-repository source bytes and SHA-256
+        run: python scripts/verify_interop_manifest.py

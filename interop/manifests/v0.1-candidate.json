@@ -1,0 +1,223 @@
+{
+  "schema_version": "candidate-v0.1",
+  "status": "not_frozen_not_jointly_approved",
+  "generated_from": "exact pinned GitHub file content",
+  "hash_algorithm": "SHA-256",
+  "scope": "candidate producer and consumer fixtures; not shared license acceptance",
+  "release_profile": {
+    "baseline": "CycloneDX 1.6 published producer",
+    "extended": "CycloneDX 1.7 development producer"
+  },
+  "source_commits": {
+    "cryptoscan_core01": "1f897dcfb2a60e0b1bceeabed14b07741a69314b",
+    "cryptoscan_core0203": "e367149d40807e5c56b5524dbe9b5363aa6c676b",
+    "cryptoscan_core0607": "682412aa0c6b85db833d023f14743560ce3da194",
+    "qryptoe_draft": "07cf6dbf9bf5d96700f4f3878b5340cfb768f669",
+    "qryptoe_consumer_pinned": "a3830a6ba7d0b218479e4b90cd9cf5228c394e36"
+  },
+  "entries": [
+    {
+      "case_id": "CORE-01",
+      "repository": "munnamihir/cryptoscan-pqc",
+      "commit": "1f897dcfb2a60e0b1bceeabed14b07741a69314b",
+      "path": "interop/fixtures/v0.1/CORE-01/source/identity.cs",
+      "sha256": "9c4eb518c34b54e693df7a26d217223376004c0906dc227c4d2ddba1a3bf42eb",
+      "bytes": 184
+    },
+    {
+      "case_id": "CORE-01",
+      "repository": "munnamihir/cryptoscan-pqc",
+      "commit": "1f897dcfb2a60e0b1bceeabed14b07741a69314b",
+      "path": "interop/fixtures/v0.1/CORE-01/hand-authored-1.6.json",
+      "sha256": "fb503c0ff6eb7b87a90c6291033553bbd8a15c3fd572dcd9aad3d2a0075a8ff7",
+      "bytes": 1153
+    },
+    {
+      "case_id": "CORE-01",
+      "repository": "munnamihir/cryptoscan-pqc",
+      "commit": "1f897dcfb2a60e0b1bceeabed14b07741a69314b",
+      "path": "interop/fixtures/v0.1/CORE-01/hand-authored-1.7.json",
+      "sha256": "94ca0094c237e63de0c7f6117269d475f6ae25cd0dbda2f354266dcf28267269",
+      "bytes": 1191
+    },
+    {
+      "case_id": "CORE-01",
+      "repository": "munnamihir/cryptoscan-pqc",
+      "commit": "1f897dcfb2a60e0b1bceeabed14b07741a69314b",
+      "path": "interop/fixtures/v0.1/CORE-01/expected.semantic.json",
+      "sha256": "9935e8a765f70996d5e8e129051c5ac91efc9b7a00893fc0bff770618b104ef9",
+      "bytes": 1107
+    },
+    {
+      "case_id": "CORE-02-03",
+      "repository": "munnamihir/cryptoscan-pqc",
+      "commit": "e367149d40807e5c56b5524dbe9b5363aa6c676b",
+      "path": "interop/fixtures/v0.1/CORE-02-03/source/explicit.py",
+      "sha256": "395a9c092780bc44a6c6ff487d8a371865700121eaba5c92671edc2d5a79a91f",
+      "bytes": 76
+    },
+    {
+      "case_id": "CORE-02-03",
+      "repository": "munnamihir/cryptoscan-pqc",
+      "commit": "e367149d40807e5c56b5524dbe9b5363aa6c676b",
+      "path": "interop/fixtures/v0.1/CORE-02-03/source/family_only.py",
+      "sha256": "2b73747b7e5eb96ec7b37ad6486ced5ffc2c4cd1a7bb29cc5b89f10cb4567d68",
+      "bytes": 18
+    },
+    {
+      "case_id": "CORE-02-03",
+      "repository": "munnamihir/cryptoscan-pqc",
+      "commit": "e367149d40807e5c56b5524dbe9b5363aa6c676b",
+      "path": "interop/fixtures/v0.1/CORE-02-03/expected.semantic.json",
+      "sha256": "0880ff18f332395c7cda1d2f352e323ca02c0ca3b18e2f293eeaa6ef711b4208",
+      "bytes": 2976
+    },
+    {
+      "case_id": "CORE-05",
+      "repository": "munnamihir/cryptoscan-pqc",
+      "commit": "e367149d40807e5c56b5524dbe9b5363aa6c676b",
+      "path": "interop/fixtures/v0.1/CORE-05/source/example.py",
+      "sha256": "2eac07cd3b0764a29b288534bcc8b931a137eaaf594652a4454a004365f596bb",
+      "bytes": 311
+    },
+    {
+      "case_id": "CORE-05",
+      "repository": "munnamihir/cryptoscan-pqc",
+      "commit": "e367149d40807e5c56b5524dbe9b5363aa6c676b",
+      "path": "interop/fixtures/v0.1/CORE-05/expected.semantic.json",
+      "sha256": "ef8ab3cc97ab0bb9d60fd1f825ebc5bc4089452a11a26f493e28ab1b47a44ccd",
+      "bytes": 731
+    },
+    {
+      "case_id": "CORE-06-07",
+      "repository": "munnamihir/cryptoscan-pqc",
+      "commit": "682412aa0c6b85db833d023f14743560ce3da194",
+      "path": "interop/fixtures/v0.1/CORE-06/synthetic-1.6.json",
+      "sha256": "5f98b49c8186d056665724014fecaa556a85897007119a1830684f43c21bc586",
+      "bytes": 779
+    },
+    {
+      "case_id": "CORE-06-07",
+      "repository": "munnamihir/cryptoscan-pqc",
+      "commit": "682412aa0c6b85db833d023f14743560ce3da194",
+      "path": "interop/fixtures/v0.1/CORE-06/synthetic-1.7.json",
+      "sha256": "830472fb34266bbe99278f35c1a874c745cf06e32984b04e5543567037269c97",
+      "bytes": 779
+    },
+    {
+      "case_id": "CORE-06-07",
+      "repository": "munnamihir/cryptoscan-pqc",
+      "commit": "682412aa0c6b85db833d023f14743560ce3da194",
+      "path": "interop/fixtures/v0.1/CORE-07/synthetic-1.6.json",
+      "sha256": "d56c117ece983c2492473064973d920912c6bc9fd680d3430c0c28b78e0a34b4",
+      "bytes": 758
+    },
+    {
+      "case_id": "CORE-06-07",
+      "repository": "munnamihir/cryptoscan-pqc",
+      "commit": "682412aa0c6b85db833d023f14743560ce3da194",
+      "path": "interop/fixtures/v0.1/CORE-07/synthetic-1.7.json",
+      "sha256": "d71fc4274ea289307373a2b4bd381891a7b1e377e74d431ea064fc63c23266af",
+      "bytes": 758
+    },
+    {
+      "case_id": "QRYPT0E-PROBES",
+      "repository": "Qryptoe/cbom-toolkit",
+      "commit": "07cf6dbf9bf5d96700f4f3878b5340cfb768f669",
+      "path": "interop/fixtures/v0.1/CORE-02/pqc-parameter-sets/schema-probe-1.6.json",
+      "sha256": "b3612b2eb17695e46c6f9fda4bc7f46ea361599479ea3e2ef78d35ebda26759d",
+      "bytes": 2118
+    },
+    {
+      "case_id": "QRYPT0E-PROBES",
+      "repository": "Qryptoe/cbom-toolkit",
+      "commit": "07cf6dbf9bf5d96700f4f3878b5340cfb768f669",
+      "path": "interop/fixtures/v0.1/CORE-02/pqc-parameter-sets/schema-probe-1.7.json",
+      "sha256": "31052cf410c0d6fc87091b15121bc8309bda232c0903081404dccd20fd4b55a0",
+      "bytes": 2352
+    },
+    {
+      "case_id": "QRYPT0E-PROBES",
+      "repository": "Qryptoe/cbom-toolkit",
+      "commit": "07cf6dbf9bf5d96700f4f3878b5340cfb768f669",
+      "path": "interop/fixtures/v0.1/CORE-03/family-only/schema-probe-1.6.json",
+      "sha256": "356ea0fc94a88168968fe580154d5afdcb7159383ae1dd8599fa272ef8b15deb",
+      "bytes": 585
+    },
+    {
+      "case_id": "QRYPT0E-PROBES",
+      "repository": "Qryptoe/cbom-toolkit",
+      "commit": "07cf6dbf9bf5d96700f4f3878b5340cfb768f669",
+      "path": "interop/fixtures/v0.1/CORE-03/family-only/schema-probe-1.7.json",
+      "sha256": "3853947246b1ce5a1b687e3565716582c67f9db682447a55ab0778371cb2855a",
+      "bytes": 663
+    },
+    {
+      "case_id": "QRYPT0E-PROBES",
+      "repository": "Qryptoe/cbom-toolkit",
+      "commit": "07cf6dbf9bf5d96700f4f3878b5340cfb768f669",
+      "path": "interop/fixtures/v0.1/CORE-07/missing-vs-empty/schema-probe-1.6.json",
+      "sha256": "d56c117ece983c2492473064973d920912c6bc9fd680d3430c0c28b78e0a34b4",
+      "bytes": 758
+    },
+    {
+      "case_id": "QRYPT0E-PROBES",
+      "repository": "Qryptoe/cbom-toolkit",
+      "commit": "07cf6dbf9bf5d96700f4f3878b5340cfb768f669",
+      "path": "interop/fixtures/v0.1/CORE-07/missing-vs-empty/schema-probe-1.7.json",
+      "sha256": "d71fc4274ea289307373a2b4bd381891a7b1e377e74d431ea064fc63c23266af",
+      "bytes": 758
+    }
+  ],
+  "roster": [
+    {
+      "id": "CORE-01",
+      "status": "independent_draft_tests_passed",
+      "expected": "Two classical identities with source occurrences; no inferred RSA key length or ECDSA curve from scanner",
+      "artifact_type": "scanner_source_and_hand_authored_CBOM"
+    },
+    {
+      "id": "CORE-02",
+      "status": "combined_producer_test_passed_separate_joint_fixture_pending",
+      "expected": "Six exact PQC variants; optional producer OID/parameter serialization; mandatory consumer preservation when supplied and supported",
+      "artifact_type": "producer_source_plus_qryptoe_schema_probe"
+    },
+    {
+      "id": "CORE-03",
+      "status": "combined_producer_test_passed_separate_joint_fixture_pending",
+      "expected": "Two family-only references; no guessed variants/categories/OIDs",
+      "artifact_type": "producer_source_plus_qryptoe_schema_probe"
+    },
+    {
+      "id": "CORE-05",
+      "status": "independent_producer_test_passed",
+      "expected": "One RSA lexical asset, four expected occurrences; no operational-usage proof",
+      "artifact_type": "producer_source"
+    },
+    {
+      "id": "CORE-06",
+      "status": "hand_authored_probe_passed",
+      "expected": "Keep dependsOn and provides directed edges distinct; no invented application-to-algorithm dependency",
+      "artifact_type": "hand_authored_CBOM"
+    },
+    {
+      "id": "CORE-07",
+      "status": "partial_consumer_conformance_only",
+      "expected": "Four raw dependency entry/field-presence states; full consumer structured-output preservation pending",
+      "artifact_type": "hand_authored_CBOM"
+    },
+    {
+      "id": "CORE-08",
+      "status": "pending_canonical_fixture_and_independent_execution",
+      "expected": "1.6/1.7 logical-ID crosswalk and explicit representational differences",
+      "artifact_type": "not_yet_frozen"
+    }
+  ],
+  "limitations": [
+    "Hashes pin existing draft bytes only; no mutual acceptance or fixture licensing is implied.",
+    "Different branches contain different artifacts. Checking pinned commits alone does not prove jointly executed canonical acceptance.",
+    "Qryptoe consumer must preserve all four CORE-07 states in structured output before full conformance.",
+    "CORE-08 frozen paired-version fixture has not yet been agreed.",
+    "The cross-repository manifest does not transfer rights to redistribute or relicense files."
+  ]
+}

@@ -40,8 +40,11 @@ Qryptoe at pinned commit
 pinned local schema validator to inspect both outputs and independently
 asserts semantic preservation in its parsed consumer results.
 
-The real producer outputs are **not** separately passed to the official
-CycloneDX CLI by this workflow; that remains a distinct validation task.
+The workflow additionally runs official CycloneDX CLI v0.33.1 (verified
+SHA-256) against each **actual generated producer CBOM**, independently of
+Qryptoe's local-schema validation. This is document/schema validation, not
+independent registry certification, runtime usage verification or full
+interoperability acceptance.
 Neither repo's broader joint contract is approved or amended here.
 
 To run producer assertions locally:

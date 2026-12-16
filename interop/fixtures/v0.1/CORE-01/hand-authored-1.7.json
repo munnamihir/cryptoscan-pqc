@@ -1,0 +1,58 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "core01/rsa-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "pke"
+        }
+      },
+      "properties": [
+        {
+          "name": "interop:reportedKeyBits",
+          "value": "2048"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "identity.cs",
+            "line": 1
+          }
+        ]
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "core01/ecdsa-p256",
+      "name": "ECDSA P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "algorithmFamily": "ECDSA"
+        }
+      },
+      "properties": [
+        {
+          "name": "interop:reportedCurve",
+          "value": "P-256"
+        }
+      ],
+      "evidence": {
+        "occurrences": [
+          {
+            "location": "identity.cs",
+            "line": 2
+          }
+        ]
+      }
+    }
+  ]
+}

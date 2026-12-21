@@ -1,0 +1,55 @@
+{
+  "status": "provisional_not_frozen",
+  "method": "independent_hand_authored_version_pair",
+  "qryptoe_reference": {
+    "repository": "Qryptoe/cbom-toolkit",
+    "commit": "07cf6dbf9bf5d96700f4f3878b5340cfb768f669",
+    "contract_path": "interop/fixtures/v0.1/contract.json"
+  },
+  "logical_assets": [
+    {
+      "id": "kem768",
+      "bom_ref_16": "core08-16-1",
+      "bom_ref_17": "core08-17-1",
+      "name": "ML-KEM-768",
+      "primitive": "kem",
+      "parameter_state": "reported",
+      "oid_state": "reported",
+      "family_17": "ML-KEM"
+    },
+    {
+      "id": "dsa65",
+      "bom_ref_16": "core08-16-2",
+      "bom_ref_17": "core08-17-2",
+      "name": "ML-DSA-65",
+      "primitive": "signature",
+      "parameter_state": "reported",
+      "oid_state": "reported",
+      "family_17": "ML-DSA"
+    },
+    {
+      "id": "unknown",
+      "bom_ref_16": "core08-16-3",
+      "bom_ref_17": "core08-17-3",
+      "name": "ML-KEM",
+      "primitive": "kem",
+      "parameter_state": "not_reported",
+      "oid_state": "not_reported",
+      "family_17": "ML-KEM"
+    }
+  ],
+  "allowed_version_differences": [
+    {
+      "path": "components[].cryptoProperties.algorithmProperties.algorithmFamily",
+      "v16": "not_representable_as_structured_field",
+      "v17": "reported"
+    }
+  ],
+  "forbidden_inferences": [
+    "missing family in 1.6 is not producer evidence loss of an otherwise representable field",
+    "no invented parameter set, OID or security category for family-only asset",
+    "no inference of operational cryptographic usage",
+    "no alignment by raw bom-ref across schema versions"
+  ],
+  "release_scope": "hand_authored_probe_only_not_published_producer"
+}

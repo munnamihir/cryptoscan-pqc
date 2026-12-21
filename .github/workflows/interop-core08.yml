@@ -1,0 +1,26 @@
+name: Provisional CORE-08 cross-version semantic checks
+on:
+  pull_request:
+    paths:
+      - 'interop/fixtures/v0.1/CORE-08/**'
+      - 'tests/test_interop_core08.py'
+      - 'interop/manifests/v0.1-candidate.json'
+      - 'scripts/verify_interop_manifest.py'
+      - '.github/workflows/interop-core08.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  core08:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Positive and negative semantic assertions
+        run: python -m unittest discover -s tests -p 'test_interop_core08.py' -v
+      - name: Existing manifest offline structural check
+        run: python scripts/verify_interop_manifest.py --offline
+      - name: Reverify all 19 pinned external fixture bytes
+        run: python scripts/verify_interop_manifest.py
